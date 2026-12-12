@@ -95,22 +95,6 @@ export async function deleteTeam(id) {
     return team;
 }
 
-// Remove all teams and their uploaded crests when explicitly requested.
-export async function deleteTeams() {
-    const teams = await teamCollection.find({}, { projection: { crestFilename: 1 } }).toArray();
-    const result = await teamCollection.deleteMany({});
-
-    await Promise.all(
-        teams
-            .filter(team => typeof team.crestFilename === 'string')
-            .map(team => removeImage(team.crestFilename))
-    );
-
-    return result;
-}
-
-
-
 // Rubric 3, 5: fetch a sorted page, optionally filtered by city.
 export async function getTeams(offset, limit = 6, city) {
     const filter = city ? { city: city } : {};

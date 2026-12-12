@@ -10,7 +10,6 @@
     <link href="/css/bootstrap.min.css" rel="stylesheet">
     <link href="/css/global.css" rel="stylesheet">
     <link href="/css/index.css" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="/css/font-awesome.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Mukta&display=swap" rel="stylesheet">
 
     <script src="/js/jquery-2.1.1.min.js"></script>
@@ -29,7 +28,7 @@
 <section class="teamBoard" style="margin-top: 20px; text-align: center;">
   {{#hasTeams}}
   <p class="text-right"><a href="/teamForm" class="btn btn-primary">Inscribe tu equipo ahora</a></p>
-  <div class="row">
+  <div class="row teams">
     {{#teams}}
     <div class="col-xs-12 col-sm-6 col-md-4">
       <a class="team" href="/team/{{_id}}">

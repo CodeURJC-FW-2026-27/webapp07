@@ -81,12 +81,10 @@ async function renderIndex(res, city, requestedPage, originPage) {
         hasTeams: totalTeams > 0,
         pages,
         hasPrevious: currentPage > 1,
-        previousPage: currentPage - 1,
         previousUrl: city
             ? getFilteredUrl(city, currentPage - 1, originPage)
             : `/index/${currentPage - 1}`,
         hasNext: currentPage < totalPages,
-        nextPage: currentPage + 1,
         nextUrl: city
             ? getFilteredUrl(city, currentPage + 1, originPage)
             : `/index/${currentPage + 1}`,

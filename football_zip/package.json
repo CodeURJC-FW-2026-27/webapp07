@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/app.js",
-    "watch": "nodemon src/app.js"
+    "watch": "nodemon js, html, css src/app.js"
   },
   "keywords": [],
   "author": "",

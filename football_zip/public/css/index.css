@@ -54,3 +54,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+#scroll-trigger {
+  height: 1px;
+}

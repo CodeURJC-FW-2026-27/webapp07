@@ -246,8 +246,8 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
             res,
             message,
             previousTeam
-            ? `/team/${teamId}/edit`
-            : '/teamForm',
+                ? `/team/${teamId}/edit`
+                : '/teamForm',
             status
         );
     }
@@ -386,7 +386,7 @@ router.get('/team/:id/image', async (req, res) => {
     res.sendFile(team.crestFilename, {
         root: league.UPLOADS_FOLDER
     });
-});    
+});
 
 // Rubric 9-10, 14: load the team detail and its related players.
 router.get('/team/:id', async (req, res) => {
@@ -511,7 +511,7 @@ router.post('/deletePlayer/:teamId/:playerId', async (req, res) => {
 router.post('/editPlayerForm/:teamId/:playerId', async (req, res) => {
     const teamId = req.params.teamId;
     const playerId = req.params.playerId;
-    
+
     const team = await league.getTeam(teamId);
     const player = team.players.find(
         player => player._id.toString() === playerId
@@ -562,5 +562,12 @@ async function savePlayer(req, res) {
         returnLabel: 'Volver al equipo'
     });
 }
+
+router.get('/loadMore', async (req, res) => {
+    const loadRequests = Number(req.query.requests) || 0;
+    const pageSize = 6;
+    const newTeams = await league.getTeams(loadRequests * pageSize, pageSize);
+    res.json({ newTeams });
+});
 
 router.post(['/savePlayer/:teamId/:playerId', '/savePlayer/:teamId/'], savePlayer);

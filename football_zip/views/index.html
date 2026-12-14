@@ -14,6 +14,7 @@
 
     <script src="/js/jquery-2.1.1.min.js"></script>
     <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/index.js" defer></script>
 </head>
 
 <body>
@@ -28,7 +29,7 @@
 <section class="teamBoard" style="margin-top: 20px; text-align: center;">
   {{#hasTeams}}
   <p class="text-right"><a href="/teamForm" class="btn btn-primary">Inscribe tu equipo ahora</a></p>
-  <div class="row teams">
+  <div class="row teams" id="teams">
     {{#teams}}
     <div class="col-xs-12 col-sm-6 col-md-4">
       <a class="team" href="/team/{{_id}}">
@@ -80,41 +81,8 @@
   </div>
   {{/hasTeams}}
   {{/filterActive}}
-  {{#hasTeams}}
-  <div style="text-align: center; margin-top: 20px;">
-    <ul class="pagination">
-      {{#hasPrevious}}
-      <li>
-          <a href="{{previousUrl}}" aria-label="Página anterior">
-              Anterior
-          </a>
-      </li>
-      {{/hasPrevious}}
 
-      {{#pages}}
-          {{#active}}
-          <li class="active">
-              <span aria-current="page">{{number}}</span>
-          </li>
-          {{/active}}
-
-          {{^active}}
-          <li>
-              <a href="{{url}}">{{number}}</a>
-          </li>
-          {{/active}}
-      {{/pages}}
-
-      {{#hasNext}}
-      <li>
-          <a href="{{nextUrl}}" aria-label="Página siguiente">
-              Siguiente
-          </a>
-      </li>
-      {{/hasNext}}
-    </ul>
-  </div>
-  {{/hasTeams}}
+  <div id="scrollTrigger"></div>
 </section>	
 
 {{> footer}}

@@ -29,8 +29,122 @@ function validateName() {
     return true;
 }
 
-form.addEventListener('submit', (event) => {
-    if (!validateName()) {
-        event.preventDefault(); 
+function validateRequiredText(fieldId, message) {
+    const value = document.getElementById(fieldId).value.trim();
+
+    if (value === '') {
+        setFieldError(fieldId, message);
+        return false;
     }
+
+    setFieldError(fieldId, '');
+    return true;
+}
+
+function validateFoundationDate() {
+    const value = document.getElementById('foundationDate').value.trim();
+
+    if (value === '') {
+        setFieldError('foundationDate', 'La fecha de fundación es obligatoria.');
+        return false;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const parsedDate = new Date(`${value}T00:00:00Z`);
+    const isValidDate =
+        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+        !Number.isNaN(parsedDate.getTime()) &&
+        parsedDate.toISOString().slice(0, 10) === value &&
+        value <= today;
+
+    if (!isValidDate) {
+        setFieldError('foundationDate', 'Introduce una fecha de fundación válida que no sea futura.');
+        return false;
+    }
+
+    setFieldError('foundationDate', '');
+    return true;
+}
+
+function validateDescription() {
+    const value = document.getElementById('description').value.trim();
+
+    if (value.length < 10 || value.length > 1000) {
+        setFieldError('description', 'La biografía debe tener entre 10 y 1000 caracteres.');
+        return false;
+    }
+
+    setFieldError('description', '');
+    return true;
+}
+
+function validateImage() {
+    const imageInput = document.getElementById('image');
+    const hasNewFile = imageInput.files.length > 0;
+    const hasCurrentCrest = Boolean(document.getElementById('current-crest'));
+
+    if (!hasNewFile && !hasCurrentCrest) {
+        setFieldError('image', 'Selecciona una imagen para el escudo.');
+        return false;
+    }
+
+    setFieldError('image', '');
+    return true;
+}
+
+function validateOptionalInteger(fieldId, min, max, message) {
+    const input = document.getElementById(fieldId);
+    const rawValue = input.value.trim();
+
+    if (input.validity && input.validity.badInput) {
+        setFieldError(fieldId, message);
+        return false;
+    }
+
+    if (rawValue === '') {
+        setFieldError(fieldId, '');
+        return true;
+    }
+
+    const number = Number(rawValue);
+    if (!Number.isInteger(number) || number < min || number > max) {
+        setFieldError(fieldId, message);
+        return false;
+    }
+
+    setFieldError(fieldId, '');
+    return true;
+}
+
+function validateTeamForm() {
+    const checks = [
+        validateName(),
+        validateRequiredText('city', 'La ciudad es obligatoria.'),
+        validateFoundationDate(),
+        validateRequiredText('president', 'El presidente es obligatorio.'),
+        validateImage(),
+        validateRequiredText('stadium', 'El estadio es obligatorio.'),
+        validateDescription(),
+        validateOptionalInteger('points', 0, 150, 'Los puntos deben ser un número entero entre 0 y 150.'),
+        validateOptionalInteger('seasons', 0, 200, 'Las temporadas deben ser un número entero entre 0 y 200.'),
+        validateOptionalInteger('leagueTitles', 0, 200, 'Las ligas ganadas deben ser un número entero entre 0 y 200.'),
+        validateOptionalInteger('best-position', 1, 20, 'La mejor posición debe estar entre 1 y 20.')
+    ];
+
+    return checks.every(Boolean);
+}
+
+form.addEventListener('submit', (event) => {
+    if (!validateTeamForm()) {
+        event.preventDefault();
+    }
+});
+
+form.addEventListener('reset', () => {
+    form.querySelectorAll('.form-group.has-error').forEach((group) => {
+        group.classList.remove('has-error');
+    });
+    form.querySelectorAll('.help-block').forEach((span) => {
+        span.textContent = '';
+    });
 });

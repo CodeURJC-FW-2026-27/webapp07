@@ -574,8 +574,9 @@ async function savePlayer(req, res) {
 
 router.get('/loadMore', async (req, res) => {
     const loadRequests = Number(req.query.requests) || 0;
+    const city = req.query.city || null;
     const pageSize = 6;
-    const newTeams = await league.getTeams(loadRequests * pageSize, pageSize);
+    const newTeams = await league.getTeams(loadRequests * pageSize, pageSize, city);
     res.json({ newTeams });
 });
 

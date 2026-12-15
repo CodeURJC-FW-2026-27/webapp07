@@ -403,6 +403,19 @@ router.get('/team/:id', async (req, res) => {
     });
 });
 
+router.get('/team/:id/players', async (req, res) => {
+    const team = await league.getTeam(req.params.id);
+
+    if (!team) {
+        return res.status(404).send("Equipo no encontrado.");
+    }
+
+    res.render('players', {
+        team: getTeamView(team),
+        hasPlayers: team.players.length > 0,
+    });
+});
+
 // Rubric 15, 29: reuse the same player-saving handler.
 router.post('/newPlayer/:id', savePlayer);
 

@@ -58,51 +58,9 @@
 	</div>
 	{{/team}}
 	<hr>
-	{{#hasPlayers}}
-	
-	<section id="added-players" class="container" aria-labelledby="players-heading">
-		<h3 id="players-heading" style="text-align: left;">Jugadores activos:</h3>
-		<p class="help-block">Fichas de los jugadores del equipo.</p>
-
-		<ul class="row list-unstyled">
-			<container class="playerCards">
-			{{#team.players}}
-			<li class="col-sm-6">
-				<article class="panel panel-default">
-					<div class="panel-heading">
-						<h4 class="mgt">{{name}}</h4>
-					</div>
-					<div class="panel-body">
-						<ul class="list-unstyled">
-							<li><strong>Nacionalidad:</strong>{{nationality}}</li>
-							<li><strong>Edad:</strong> {{age}} años</li>
-							<li><strong>Posición:</strong> {{positionLabel}}</li>
-							<li><strong>Partidos jugados:</strong> {{matches}}</li>
-							<li><strong>Goles:</strong> {{goals}}</li>
-							<li><strong>Asistencias:</strong> {{assists}}</li>
-						</ul>
-					</div>
-					<div class="panel-footer">
-						<form action="/editPlayerForm/{{team._id}}/{{_id}}" method="post">
-						<button type="submit" class="btn btn-primary">Editar</button>
-						</form>
-						<form action="/deletePlayer/{{team._id}}/{{_id}}" method="post">
-						<button type="submit" class="btn btn-danger">Borrar</button>
-						</form>
-					</div>
-				</article>
-			</li>
-			{{/team.players}}
-			</container>
-		</ul>
-	</section>
-	{{/hasPlayers}}
-	{{^hasPlayers}}
-	<div style="text-align: center; margin: 100px;">
-		<h5>No hay jugadores en este equipo.</h5>
+	<div id="playerList">
+		{{> players}}
 	</div>
-	{{/hasPlayers}}
-
 <form style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
 	action="/savePlayer/{{team._id}}/{{player._id}}" method="post" onsubmit = "processPlayerData(event)">
 	{{#editingPlayer}}
@@ -259,6 +217,27 @@
 		const result = await response.json();
 
 		content.textContent = result.message;
+
+		if (!result.valid) {
+			return;
+		}
+
+		const playersResponse = await fetch("/team/{{team._id}}/players");
+
+		if (!playersResponse.ok) {
+			content.textContent =
+				"El jugador se ha guardado, pero no se ha podido actualizar la lista.";
+			return;
+		}
+
+		const playersHtml = await playersResponse.text();
+
+		const playerList = document.getElementById("playerList");
+		playerList.innerHTML = playersHtml;
+
+		if ("{{player._id}}" === "") {
+			event.target.reset();
+		}
 	}
 </script>
 </body>

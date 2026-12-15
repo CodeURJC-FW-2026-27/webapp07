@@ -1,14 +1,30 @@
 let loadRequests = 0;
+let isLoading = false;
 
-async function loadMore(){
-    loadRequests++;
+async function loadMore(city) {
+    if (isLoading) return;
+
+    const indicator = document.getElementById('loadingIndicator');
     const teams = document.getElementById('teams');
-    const newTeams = await fetch(`/loadMore?requests=${loadRequests}`);
-    const newTeamsData = await newTeams.json();
 
-    for (let i = 0; i < newTeamsData.newTeams.length; i++) {
-        const team = newTeamsData.newTeams[i];
-        teams.innerHTML += `<div class="col-xs-12 col-sm-6 col-md-4">
+    isLoading = true;
+    indicator.classList.remove('hidden');
+
+    try {
+        const nextRequest = loadRequests + 1;
+        const response = await fetch(
+            `/loadMore?requests=${nextRequest}&city=${encodeURIComponent(city)}`
+        );
+
+        if (!response.ok) {
+            throw new Error('Failed to load teams');
+        }
+
+        const newTeamsData = await response.json();
+
+        for (let i = 0; i < newTeamsData.newTeams.length; i++) {
+            const team = newTeamsData.newTeams[i];
+            teams.innerHTML += `<div class="col-xs-12 col-sm-6 col-md-4">
                                 <a class="team" href="/team/${team._id}">
                                     <img src="/team/${team._id}/image" alt="Escudo de ${team.name}" width="112" height="112">
                                     <h3>${team.name}</h3>
@@ -16,14 +32,27 @@ async function loadMore(){
                                     <p>Puntos: ${team.points}</p>
                                 </a>
                             </div>`;
-    }    
+        }
+
+        loadRequests = nextRequest;
+
+        if (newTeamsData.newTeams.length === 0) {
+            observer.unobserve(trigger);
+        }
+    } catch (error) {
+        console.error('Failed to load teams:', error);
+    } finally {
+        indicator.classList.add('hidden');
+        isLoading = false;
+    }
 }
 
 const trigger = document.getElementById('scrollTrigger');
+const city = document.getElementById('city').value;
 
 const observer = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
-        loadMore();
+        loadMore(city);
     }
 }, {
     rootMargin: '100px'

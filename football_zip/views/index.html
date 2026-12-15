@@ -1,91 +1,95 @@
 {{! Rubric 3, 5, 9: paginated team list, city filter and detail links. }}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>La Liga</title>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Liga</title>
 
-    <link href="/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/css/global.css" rel="stylesheet">
-    <link href="/css/index.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Mukta&display=swap" rel="stylesheet">
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/global.css" rel="stylesheet">
+  <link href="/css/index.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Mukta&display=swap" rel="stylesheet">
 
-    <script src="/js/jquery-2.1.1.min.js"></script>
-    <script src="/js/bootstrap.min.js"></script>
-    <script src="/js/index.js" defer></script>
+  <script src="/js/jquery-2.1.1.min.js"></script>
+  <script src="/js/bootstrap.min.js"></script>
+  <script src="/js/index.js" defer></script>
 </head>
 
 <body>
 
-	{{> header}}
+  {{> header}}
 
-<div class="title">
-	<h1>Equipos de LaLiga</h1>
-	<h3>Consulta los equipos de LaLiga o inscribe un nuevo equipo.</h3>
-</div>
+  <div class="title">
+    <h1>Equipos de LaLiga</h1>
+    <h3>Consulta los equipos de LaLiga o inscribe un nuevo equipo.</h3>
+  </div>
 
-<section class="teamBoard" style="margin-top: 20px; text-align: center;">
-  {{#hasTeams}}
-  <p class="text-right"><a href="/teamForm" class="btn btn-primary">Inscribe tu equipo ahora</a></p>
-  <div class="row teams" id="teams">
-    {{#teams}}
-    <div class="col-xs-12 col-sm-6 col-md-4">
-      <a class="team" href="/team/{{_id}}">
-        <img src="/team/{{_id}}/image" alt="Escudo de {{name}}" width="112" height="112">
-        <h3>{{name}}</h3>
-        <p>Posición: {{position}}</p>
-        <p>Puntos: {{points}}</p>
-      </a>
+  <section class="teamBoard" style="margin-top: 20px; text-align: center;">
+    {{#hasTeams}}
+    <p class="text-right"><a href="/teamForm" class="btn btn-primary">Inscribe tu equipo ahora</a></p>
+    <div class="row teams" id="teams">
+      {{#teams}}
+      <div class="col-xs-12 col-sm-6 col-md-4">
+        <a class="team" href="/team/{{_id}}">
+          <img src="/team/{{_id}}/image" alt="Escudo de {{name}}" width="112" height="112">
+          <h3>{{name}}</h3>
+          <p>Posición: {{position}}</p>
+          <p>Puntos: {{points}}</p>
+        </a>
+      </div>
+      {{/teams}}
     </div>
-    {{/teams}}
-  </div>
-  {{/hasTeams}}
-  {{^hasTeams}}
-  <div style="text-align: center; margin: 100px;">
-    <h5>{{emptyTeamsMessage}}</h5>
-    {{^filterActive}}
-    <p><a href="/teamForm" class="btn btn-primary">Sé el primero en inscribir un equipo</a></p>
-    {{/filterActive}}
-  </div>
-  {{/hasTeams}}
-  {{#hasTeams}}
-  <div class="text-right" style="margin-top: 20px;">
-    {{^filterActive}}
-    <form action="/filter" method="get" class="form-inline">
-      <label for="city">Filtrar por ciudad:</label>
-      <select id="city" name="city" class="form-control">
-        <option value="" {{#allCitiesSelected}}selected{{/allCitiesSelected}}>Todas las ciudades</option>
-        {{#cities}}
-        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{value}}</option>
-        {{/cities}}
-      </select>
-      <input type="hidden" name="originPage" value="{{originPage}}">
-      <button type="submit" class="btn btn-primary">Filtrar</button>
-    </form>
-    {{/filterActive}}
+    {{/hasTeams}}
+    {{^hasTeams}}
+    <div style="text-align: center; margin: 100px;">
+      <h5>{{emptyTeamsMessage}}</h5>
+      {{^filterActive}}
+      <p><a href="/teamForm" class="btn btn-primary">Sé el primero en inscribir un equipo</a></p>
+      {{/filterActive}}
+    </div>
+    {{/hasTeams}}
+    <div id="loadingIndicator" class="hidden" role="status">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span>Cargando equipos...</span>
+    </div>
+    <div id="scrollTrigger"></div>
+    {{#hasTeams}}
+    <div class="text-right" style="margin-top: 20px;">
+      {{^filterActive}}
+      <form action="/filter" method="get" class="form-inline">
+        <label for="city">Filtrar por ciudad:</label>
+        <select id="city" name="city" class="form-control">
+          <option value="" {{#allCitiesSelected}}selected{{/allCitiesSelected}}>Todas las ciudades</option>
+          {{#cities}}
+          <option value="{{value}}" {{#selected}}selected{{/selected}}>{{value}}</option>
+          {{/cities}}
+        </select>
+        <input type="hidden" name="originPage" value="{{originPage}}">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+      </form>
+      {{/filterActive}}
+      {{#filterActive}}
+      <p>
+        Filtrado por ciudad: <strong>{{selectedCity}}</strong>
+        <a href="/index" class="btn btn-default">Eliminar filtrado</a>
+      </p>
+      {{/filterActive}}
+    </div>
+    {{/hasTeams}}
     {{#filterActive}}
-    <p>
-      Filtrado por ciudad: <strong>{{selectedCity}}</strong>
-      <a href="/index/{{originPage}}" class="btn btn-default">Eliminar filtrado</a>
-    </p>
+    {{^hasTeams}}
+    <div class="text-right" style="margin-top: 20px;">
+      <span>Filtrado por ciudad: <strong>{{selectedCity}}</strong></span>
+      <a href="/index" class="btn btn-default">Eliminar filtrado</a>
+    </div>
+    {{/hasTeams}}
     {{/filterActive}}
-  </div>
-  {{/hasTeams}}
-  {{#filterActive}}
-  {{^hasTeams}}
-  <div class="text-right" style="margin-top: 20px;">
-    <span>Filtrado por ciudad: <strong>{{selectedCity}}</strong></span>
-    <a href="/index/{{originPage}}" class="btn btn-default">Eliminar filtrado</a>
-  </div>
-  {{/hasTeams}}
-  {{/filterActive}}
+  </section>
 
-  <div id="scrollTrigger"></div>
-</section>	
-
-{{> footer}}
+  {{> footer}}
 
 </body>
 

@@ -104,7 +104,7 @@
 	{{/hasPlayers}}
 
 <form style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
-	action="/savePlayer/{{team._id}}/{{player._id}}" method="post">
+	action="/savePlayer/{{team._id}}/{{player._id}}" method="post" onsubmit = "processPlayerData(event)">
 	{{#editingPlayer}}
 	<h4 id="player-form-heading" class="mgt">Editar jugador</h4>
 	{{/editingPlayer}}
@@ -157,6 +157,7 @@
 	<button type="submit" class="btn btn-primary">Crear</button>
 	{{/editingPlayer}}
 </form>
+<p id="playerMessage"></p>
 	<!-- Action buttons -->
 	<div class="actions">	
 		<a href="/team/{{team._id}}/edit" class="btn btn-primary">Editar equipo</a>
@@ -168,7 +169,22 @@
 	<br>
 <!-- Shared footer -->
 {{> footer}}
+<script>
+	async function processPlayerData(event){
+		event.preventDefault();
 
+		const formData = new FormData(event.target);
+		const response = await fetch(event.target.action, {
+        	method: "POST",
+        	body: new URLSearchParams(formData)
+    	});
+
+    	const result = await response.json();
+
+    	const content = document.getElementById("playerMessage");
+    	content.textContent = result.message;
+	}
+</script>
 </body>
 
 </html>

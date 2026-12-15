@@ -534,16 +534,23 @@ router.post('/editPlayerForm/:teamId/:playerId', async (req, res) => {
 async function savePlayer(req, res) {
     const teamId = req.params.teamId || req.params.id;
     const playerId = req.params.playerId;
-    const returnUrl = '/team/' + teamId;
 
     if (!/^[a-f\d]{24}$/i.test(teamId) ||
         (playerId && !/^[a-f\d]{24}$/i.test(playerId))) {
-        return renderFormError(res, 'El identificador del equipo o jugador es incorrecto.', '/index/1');
+        
+            return res.status(400).json({
+            valid: false,
+            message: "El identificador del equipo o jugador es incorrecto."
+            });        
     }
 
     const { player, error } = parsePlayerForm(req.body);
+    
     if (error) {
-        return renderFormError(res, error, returnUrl);
+            return res.status(400).json({
+            valid: false,
+            message: error
+        });    
     }
 
     const result = playerId
@@ -551,15 +558,17 @@ async function savePlayer(req, res) {
         : await league.addPlayer(teamId, player);
 
     if (result.matchedCount === 0) {
-        return renderFormError(res, 'El equipo o jugador ya no existe.', '/index/1', 404);
+        return res.status(404).json({
+            valid: false,
+            message: "El equipo o jugador ya no existe."
+        });    
     }
 
-    return res.render('confirmation', {
+    return res.json({
+        valid: true,
         message: playerId
-            ? 'El jugador se ha editado correctamente.'
-            : 'El jugador se ha añadido correctamente.',
-        returnUrl,
-        returnLabel: 'Volver al equipo'
+            ? "El jugador se ha editado correctamente."
+            : "El jugador se ha añadido correctamente."
     });
 }
 

@@ -233,6 +233,20 @@ router.get('/teamForm', async (req, res) => {
     });
 });
 
+router.get('/checkTeamName', async (req, res) => {
+    const name = readText(req.query.name);
+    const excludedId = readText(req.query.id);
+
+    if (!name) {
+        return res.json({ exists: false });
+    }
+
+    const validExcludedId = /^[a-f\d]{24}$/i.test(excludedId) ? excludedId : undefined;
+    const existingTeam = await league.findTeamByName(name, validExcludedId);
+
+    res.json({ exists: Boolean(existingTeam) });
+});
+
 // Rubric 6-7, 13, 19, 20, 27, 29: validate, save and confirm team creation/editing.
 router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
     const teamId = readText(req.body.id);

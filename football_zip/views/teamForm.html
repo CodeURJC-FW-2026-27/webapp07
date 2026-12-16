@@ -63,7 +63,12 @@
             </div>
             <div class="form-group">
               <label for="image">Foto del escudo del club *</label>
-              <input type="file" id="image" name="image" {{^editing}}required{{/editing}}>
+              <input type="file" id="image" name="image" accept="image/*" {{^editing}}required{{/editing}}>
+              
+              <div id="image-preview-container" style="display: none; margin-top: 10px;">
+                <img id="image-preview" alt="Vista previa del escudo" width="100" style="display: block; margin-bottom: 8px;">
+                <button type="button" id="remove-selected-image" class="btn btn-danger btn-xs">Eliminar imagen seleccionada</button>
+              </div>
 
               {{#editing}}
                 <p>Si no seleccionas otra imagen, se conservará el escudo actual.</p>

@@ -23,7 +23,7 @@
 						</ul>
 					</div>
 					<div class="panel-footer">
-						<form action="/editPlayerForm/{{team._id}}/{{_id}}" method="post">
+						<form action="/editPlayerForm/{{team._id}}/{{_id}}" method="post" onsubmit="editPlayer(event)">
 						<button type="submit" class="btn btn-primary">Editar</button>
 						</form>
 						<form action="/deletePlayer/{{team._id}}/{{_id}}" method="post" onsubmit="deletePlayer(event)">

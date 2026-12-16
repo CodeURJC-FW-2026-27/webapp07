@@ -61,7 +61,7 @@
 	<div id="playerList">
 		{{> players}}
 	</div>
-<form style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
+<form id="playerForm" style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
 	action="/savePlayer/{{team._id}}/{{player._id}}" method="post" onsubmit = "processPlayerData(event)">
 	{{#editingPlayer}}
 	<h4 id="player-form-heading" class="mgt">Editar jugador</h4>
@@ -116,10 +116,10 @@
 		</div>
 	</div>
 	{{#editingPlayer}}
-	<button type="submit" class="btn btn-primary">Editar</button>
+<button id="playerSubmitButton" type="submit" class="btn btn-primary">Editar</button>
 	{{/editingPlayer}}
 	{{^editingPlayer}}
-	<button type="submit" class="btn btn-primary">Crear</button>
+<button id="playerSubmitButton" type="submit" class="btn btn-primary">Crear</button>
 	{{/editingPlayer}}
 </form>
 <div class="modal fade" id="playerErrorModal" tabindex="-1" role="dialog"
@@ -152,6 +152,32 @@
 <!-- Shared footer -->
 {{> footer}}
 <script>
+	let editingPlayerId = "{{player._id}}";
+
+	async function editPlayer(event) {
+		event.preventDefault();
+		const form = event.currentTarget;
+		try {
+			const response = await fetch(form.action, {
+				method: 'POST',
+				headers: { Accept: 'application/json' }
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || 'No se pudo cargar el jugador.');
+			const playerForm = document.getElementById('playerForm');
+			for (const field of ['name', 'nationality', 'age', 'position', 'matches', 'goals', 'assists']) {
+				playerForm.elements[field].value = result.player[field];
+			}
+			playerForm.action = `/savePlayer/${result.teamId}/${result.player._id}`;
+			editingPlayerId = String(result.player._id);
+			document.getElementById('player-form-heading').textContent = 'Editar jugador';
+			document.getElementById('playerSubmitButton').textContent = 'Editar';
+			playerForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		} catch (error) {
+			document.getElementById('playerMessage').textContent = error.message;
+		}
+	}
+
 	async function deletePlayer(event) {
 		event.preventDefault();
 		const form = event.currentTarget;
@@ -306,6 +332,13 @@
 
 			const playersHtml = await playersResponse.text();
 			document.getElementById("playerList").innerHTML = playersHtml;
+			if (editingPlayerId) {
+				event.target.action = "/savePlayer/{{team._id}}/";
+				event.target.reset();
+				editingPlayerId = "";
+				document.getElementById("player-form-heading").textContent = "Nuevo jugador";
+				document.getElementById("playerSubmitButton").textContent = "Crear";
+			}
 
 			if ("{{player._id}}" === "") {
 				event.target.reset();

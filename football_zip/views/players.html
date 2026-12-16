@@ -7,7 +7,7 @@
 		<ul class="row list-unstyled">
 			<container class="playerCards">
 			{{#team.players}}
-			<li class="col-sm-6">
+			<li class="col-sm-6 player-card">
 				<article class="panel panel-default">
 					<div class="panel-heading">
 						<h4 class="mgt">{{name}}</h4>
@@ -26,7 +26,7 @@
 						<form action="/editPlayerForm/{{team._id}}/{{_id}}" method="post">
 						<button type="submit" class="btn btn-primary">Editar</button>
 						</form>
-						<form action="/deletePlayer/{{team._id}}/{{_id}}" method="post">
+						<form action="/deletePlayer/{{team._id}}/{{_id}}" method="post" onsubmit="deletePlayer(event)">
 						<button type="submit" class="btn btn-danger">Borrar</button>
 						</form>
 					</div>

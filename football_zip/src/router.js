@@ -543,7 +543,13 @@ router.use((error, req, res, next) => {
 router.post('/deletePlayer/:teamId/:playerId', async (req, res) => {
     const teamId = req.params.teamId;
     const playerId = req.params.playerId;
-    await league.deletePlayer(teamId, playerId);
+    const deleted = await league.deletePlayer(teamId, playerId);
+    if (!deleted.matchedCount || !deleted.modifiedCount) {
+        return res.status(404).json({ message: 'El jugador no existe.' });
+    }
+    if (req.get('accept')?.includes('application/json')) {
+        return res.json({ message: 'El jugador se ha borrado correctamente.' });
+    }
     res.render('confirmation', {
         message: 'El jugador se ha borrado correctamente.',
         returnUrl: `/team/${teamId}`,

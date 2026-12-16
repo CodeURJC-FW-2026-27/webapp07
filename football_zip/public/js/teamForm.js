@@ -3,6 +3,11 @@ const nameInput = document.getElementById('name');
 let latestNameCheck = 0;
 const saveButton = document.getElementById('save-team');
 const feedbackBox = document.getElementById('form-feedback');
+const imageInput = document.getElementById('image');
+const previewContainer = document.getElementById('image-preview-container');
+const imagePreview = document.getElementById('image-preview');
+const removeImageButton = document.getElementById('remove-selected-image');
+let previewUrl = null;
 
 function setFieldError(fieldId, message) {
     const group = document.getElementById(fieldId).parentElement;
@@ -132,6 +137,41 @@ function validateImage() {
     return true;
 }
 
+function clearSelectedImage() {
+    imageInput.value = '';
+    previewContainer.style.display = 'none';
+    imagePreview.removeAttribute('src');
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+}
+
+function handleImageChange() {
+    const file = imageInput.files[0];
+
+    if (!file) {
+        clearSelectedImage();
+        return;
+    }
+
+    if (file.type && !file.type.startsWith('image/')) {
+        clearSelectedImage();
+        setFieldError('image', 'El archivo seleccionado debe ser una imagen.');
+        return;
+    }
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    imagePreview.src = previewUrl;
+    previewContainer.style.display = 'block';
+    setFieldError('image', '');
+}
+
 function validateOptionalInteger(fieldId, min, max, message) {
     const input = document.getElementById(fieldId);
     const rawValue = input.value.trim();
@@ -221,6 +261,9 @@ async function submitTeamForm() {
     }
 }
 
+imageInput.addEventListener('change', handleImageChange);
+removeImageButton.addEventListener('click', clearSelectedImage);
+
 nameInput.addEventListener('input', checkTeamNameAvailability);
 
 form.addEventListener('submit', async (event) => {
@@ -238,6 +281,7 @@ form.addEventListener('submit', async (event) => {
 form.addEventListener('reset', () => {
     latestNameCheck++;
     feedbackBox.style.display = 'none';
+    clearSelectedImage();
     form.querySelectorAll('.form-group.has-error').forEach((group) => {
         group.classList.remove('has-error');
     });

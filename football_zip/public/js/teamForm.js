@@ -1,291 +1,214 @@
 const form = document.getElementById('new-team');
 const nameInput = document.getElementById('name');
-let latestNameCheck = 0;
-const saveButton = document.getElementById('save-team');
-const feedbackBox = document.getElementById('form-feedback');
 const imageInput = document.getElementById('image');
+const preview = document.getElementById('image-preview');
 const previewContainer = document.getElementById('image-preview-container');
-const imagePreview = document.getElementById('image-preview');
-const removeImageButton = document.getElementById('remove-selected-image');
+const removeCurrentCrestButton = document.getElementById('remove-current-crest');
+const fields = document.getElementById('team-fields');
+const spinner = document.getElementById('team-loading');
+let isSubmitting = false;
+let nameRequest = 0;
 let previewUrl = null;
 
-function setFieldError(fieldId, message) {
-    const group = document.getElementById(fieldId).parentElement;
-    const errorSpan = document.getElementById(`${fieldId}-error`);
+// 1. Local validation: show a Bootstrap error and return whether the field is valid.
+function setFieldError(id, message) {
+    const input = document.getElementById(id);
+    document.getElementById(id + '-error').textContent = message;
+    input.setAttribute('aria-invalid', message !== '');
 
-    if (message) {
-        group.classList.add('has-error');
-        errorSpan.textContent = message;
-    } else {
-        group.classList.remove('has-error');
-        errorSpan.textContent = '';
+    if (message === '') {
+        input.parentElement.classList.remove('has-error');
+        return true;
     }
+
+    input.parentElement.classList.add('has-error');
+    return false;
+}
+
+function validateRequiredText(id, message) {
+    if (document.getElementById(id).value.trim() === '') {
+        return setFieldError(id, message);
+    }
+    return setFieldError(id, '');
 }
 
 function validateName() {
-    const name = document.getElementById('name').value.trim();
-
-    if (name === '') {
-        setFieldError('name', 'El nombre es obligatorio.');
-        return false;
-    }
-    if (!/^\p{Lu}/u.test(name)) {
-        setFieldError('name', 'El nombre debe empezar por mayúscula.');
-        return false;
-    }
-
-    setFieldError('name', '');
-    return true;
-}
-
-async function checkTeamNameAvailability() {
-    latestNameCheck++;
-    const currentCheck = latestNameCheck;
-
-    if (!validateName()) {
-        return false;
-    }
-
     const name = nameInput.value.trim();
-    const teamId = form.querySelector('input[name="id"]').value.trim();
-    const params = new URLSearchParams({ name, id: teamId });
-
-    try {
-        const response = await fetch(`/checkTeamName?${params}`);
-        if (!response.ok) {
-            return true;
-        }
-
-        const data = await response.json();
-
-        if (currentCheck !== latestNameCheck) {
-            return false;
-        }
-
-        if (data.exists) {
-            setFieldError('name', 'Ya existe otro equipo con ese nombre.');
-            return false;
-        }
-
-        setFieldError('name', '');
-        return true;
-    } catch {
-        return true;
+    if (name === '') {
+        return setFieldError('name', 'El nombre es obligatorio.');
     }
+
+    // A letter has different uppercase and lowercase versions; digits do not.
+    const firstLetter = name.charAt(0);
+    if (firstLetter !== firstLetter.toUpperCase() || firstLetter === firstLetter.toLowerCase()) {
+        return setFieldError('name', 'El nombre debe empezar por una letra mayúscula.');
+    }
+    return setFieldError('name', '');
 }
 
-function validateRequiredText(fieldId, message) {
-    const value = document.getElementById(fieldId).value.trim();
-
-    if (value === '') {
-        setFieldError(fieldId, message);
-        return false;
-    }
-
-    setFieldError(fieldId, '');
-    return true;
-}
-
-function validateFoundationDate() {
-    const value = document.getElementById('foundationDate').value.trim();
-
-    if (value === '') {
-        setFieldError('foundationDate', 'La fecha de fundación es obligatoria.');
-        return false;
-    }
-
+function validateDate() {
+    const input = document.getElementById('foundationDate');
     const today = new Date().toISOString().slice(0, 10);
-    const parsedDate = new Date(`${value}T00:00:00Z`);
-    const isValidDate =
-        /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-        !Number.isNaN(parsedDate.getTime()) &&
-        parsedDate.toISOString().slice(0, 10) === value &&
-        value <= today;
-
-    if (!isValidDate) {
-        setFieldError('foundationDate', 'Introduce una fecha de fundación válida que no sea futura.');
-        return false;
+    if (input.value === '' || !input.validity.valid || input.value > today) {
+        return setFieldError('foundationDate', 'Introduce una fecha válida que no sea futura.');
     }
-
-    setFieldError('foundationDate', '');
-    return true;
+    return setFieldError('foundationDate', '');
 }
 
 function validateDescription() {
-    const value = document.getElementById('description').value.trim();
-
-    if (value.length < 10 || value.length > 1000) {
-        setFieldError('description', 'La biografía debe tener entre 10 y 1000 caracteres.');
-        return false;
+    const description = document.getElementById('description').value.trim();
+    if (description.length < 10 || description.length > 1000) {
+        return setFieldError('description', 'La biografía debe tener entre 10 y 1000 caracteres.');
     }
+    return setFieldError('description', '');
+}
 
-    setFieldError('description', '');
-    return true;
+function validateNumber(id, min, max) {
+    const input = document.getElementById(id);
+    const number = Number(input.value);
+    // Empty numbers are optional, but an invalid number typed in the browser is not.
+    if (input.validity.badInput || (input.value !== '' &&
+        (!Number.isInteger(number) || number < min || number > max))) {
+        return setFieldError(id, 'Introduce un número entero entre ' + min + ' y ' + max + '.');
+    }
+    return setFieldError(id, '');
 }
 
 function validateImage() {
-    const imageInput = document.getElementById('image');
-    const hasNewFile = imageInput.files.length > 0;
-    const hasCurrentCrest = Boolean(document.getElementById('current-crest'));
-
-    if (!hasNewFile && !hasCurrentCrest) {
-        setFieldError('image', 'Selecciona una imagen para el escudo.');
-        return false;
-    }
-
-    setFieldError('image', '');
-    return true;
-}
-
-function clearSelectedImage() {
-    imageInput.value = '';
-    previewContainer.style.display = 'none';
-    imagePreview.removeAttribute('src');
-
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-        previewUrl = null;
-    }
-}
-
-function handleImageChange() {
     const file = imageInput.files[0];
-
-    if (!file) {
-        clearSelectedImage();
-        return;
+    if (!file && !document.getElementById('current-crest')) {
+        return setFieldError('image', 'Selecciona una imagen para el escudo.');
     }
-
-    if (file.type && !file.type.startsWith('image/')) {
-        clearSelectedImage();
-        setFieldError('image', 'El archivo seleccionado debe ser una imagen.');
-        return;
+    if (file && file.type !== '' && !file.type.startsWith('image/')) {
+        return setFieldError('image', 'El archivo seleccionado debe ser una imagen.');
     }
-
-    if (previewUrl) {
-        URL.revokeObjectURL(previewUrl);
-    }
-
-    previewUrl = URL.createObjectURL(file);
-    imagePreview.src = previewUrl;
-    previewContainer.style.display = 'block';
-    setFieldError('image', '');
-}
-
-function validateOptionalInteger(fieldId, min, max, message) {
-    const input = document.getElementById(fieldId);
-    const rawValue = input.value.trim();
-
-    if (input.validity && input.validity.badInput) {
-        setFieldError(fieldId, message);
-        return false;
-    }
-
-    if (rawValue === '') {
-        setFieldError(fieldId, '');
-        return true;
-    }
-
-    const number = Number(rawValue);
-    if (!Number.isInteger(number) || number < min || number > max) {
-        setFieldError(fieldId, message);
-        return false;
-    }
-
-    setFieldError(fieldId, '');
-    return true;
+    return setFieldError('image', '');
 }
 
 function validateTeamForm() {
-    const checks = [
-        validateName(),
-        validateRequiredText('city', 'La ciudad es obligatoria.'),
-        validateFoundationDate(),
-        validateRequiredText('president', 'El presidente es obligatorio.'),
-        validateImage(),
-        validateRequiredText('stadium', 'El estadio es obligatorio.'),
-        validateDescription(),
-        validateOptionalInteger('points', 0, 150, 'Los puntos deben ser un número entero entre 0 y 150.'),
-        validateOptionalInteger('seasons', 0, 200, 'Las temporadas deben ser un número entero entre 0 y 200.'),
-        validateOptionalInteger('leagueTitles', 0, 200, 'Las ligas ganadas deben ser un número entero entre 0 y 200.'),
-        validateOptionalInteger('best-position', 1, 20, 'La mejor posición debe estar entre 1 y 20.')
-    ];
-
-    return checks.every(Boolean);
+    let valid = true;
+    // Check every field, even when a previous field has an error.
+    if (!validateName()) valid = false;
+    if (!validateRequiredText('city', 'La ciudad es obligatoria.')) valid = false;
+    if (!validateRequiredText('president', 'El presidente es obligatorio.')) valid = false;
+    if (!validateRequiredText('stadium', 'El estadio es obligatorio.')) valid = false;
+    if (!validateDate()) valid = false;
+    if (!validateDescription()) valid = false;
+    if (!validateImage()) valid = false;
+    if (!validateNumber('points', 0, 150)) valid = false;
+    if (!validateNumber('seasons', 0, 200)) valid = false;
+    if (!validateNumber('leagueTitles', 0, 200)) valid = false;
+    if (!validateNumber('best-position', 1, 20)) valid = false;
+    return valid;
 }
 
-function showFeedback(message, type, linkUrl) {
-    feedbackBox.className = `alert alert-${type}`;
-    feedbackBox.textContent = message;
+// 2. AJAX name validation. Ignore old responses if the user has typed again.
+async function checkTeamName() {
+    nameRequest++;
+    const request = nameRequest;
+    if (!validateName()) return false;
 
-    if (linkUrl) {
-        feedbackBox.append(' ');
-        const link = document.createElement('a');
-        link.href = linkUrl;
-        link.className = 'alert-link';
-        link.textContent = 'Ver equipo';
-        feedbackBox.appendChild(link);
-    }
-
-    feedbackBox.style.display = 'block';
-}
-
-async function submitTeamForm() {
-    const isEditing = Boolean(form.querySelector('input[name="id"]').value.trim());
-    const formData = new FormData(form);
-
-    saveButton.disabled = true;
-
+    const name = nameInput.value.trim();
+    const id = document.getElementById('team-id').value;
     try {
+        const response = await fetch('/checkTeamName?name=' + encodeURIComponent(name) +
+            '&id=' + encodeURIComponent(id));
+        if (!response.ok) throw new Error('Name check failed');
+        const data = await response.json();
+        if (request !== nameRequest) return false;
+
+        if (data.exists) {
+            return setFieldError('name', 'Ya existe otro equipo con ese nombre.');
+        }
+        return setFieldError('name', '');
+    } catch (error) {
+        if (request !== nameRequest) return false;
+        return setFieldError('name', 'No se pudo comprobar el nombre. Vuelve a intentarlo.');
+    }
+}
+
+// 3. Preview and remove the selected file. The stored crest is kept when editing.
+function clearSelectedImage() {
+    imageInput.value = '';
+    previewContainer.style.display = 'none';
+    preview.removeAttribute('src');
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    setFieldError('image', '');
+}
+
+function previewImage() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    previewContainer.style.display = 'none';
+    preview.removeAttribute('src');
+    if (!validateImage() || imageInput.files.length === 0) return;
+
+    previewUrl = URL.createObjectURL(imageInput.files[0]);
+    preview.src = previewUrl;
+    previewContainer.style.display = 'block';
+}
+
+// 4. Submit once using FormData; keep the entered values if the request fails.
+function showError(message) {
+    document.getElementById('team-error-message').textContent = message;
+    // Bootstrap 3 uses jQuery to open its modals.
+    $('#team-error-modal').modal('show');
+}
+
+async function submitTeam(event) {
+    event.preventDefault();
+    if (isSubmitting || !validateTeamForm()) return;
+
+    // Read the data before disabling the fields (disabled fields are not submitted).
+    const data = new FormData(form);
+    isSubmitting = true;
+    fields.disabled = true;
+    spinner.classList.remove('hidden');
+    try {
+        if (!await checkTeamName()) return;
+
         const response = await fetch('/saveTeam', {
             method: 'POST',
             headers: { Accept: 'application/json' },
-            body: formData
+            body: data
         });
-
-        const data = await response.json().catch(() => ({}));
-
+        const result = await response.json();
         if (!response.ok) {
-            showFeedback(data.error || 'No se pudo guardar el equipo.', 'danger');
+            showError(result.error || 'No se pudo guardar el equipo.');
             return;
         }
-
-        if (!isEditing) {
-            form.reset();
-        }
-        showFeedback(data.message, 'success', data.returnUrl);
-    } catch {
-        showFeedback('No se pudo conectar con el servidor.', 'danger');
+        window.location.href = result.returnUrl;
+    } catch (error) {
+        showError('No se pudo completar el envío. Revisa la conexión e inténtalo de nuevo.');
     } finally {
-        saveButton.disabled = false;
+        spinner.classList.add('hidden');
+        fields.disabled = false;
+        isSubmitting = false;
     }
 }
 
-imageInput.addEventListener('change', handleImageChange);
-removeImageButton.addEventListener('click', clearSelectedImage);
-
-nameInput.addEventListener('input', checkTeamNameAvailability);
-
-form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    feedbackBox.style.display = 'none';
-
-    const isFormValid = validateTeamForm();
-    const isNameAvailable = await checkTeamNameAvailability();
-
-    if (isFormValid && isNameAvailable) {
-        await submitTeamForm();
-    }
-});
-
-form.addEventListener('reset', () => {
-    latestNameCheck++;
-    feedbackBox.style.display = 'none';
+function resetForm() {
+    nameRequest++; // Any pending name response belongs to the old form values.
     clearSelectedImage();
-    form.querySelectorAll('.form-group.has-error').forEach((group) => {
-        group.classList.remove('has-error');
-    });
-    form.querySelectorAll('.help-block').forEach((span) => {
-        span.textContent = '';
-    });
+    const errors = form.querySelectorAll('.help-block');
+    for (const error of errors) {
+        const id = error.id.replace('-error', '');
+        setFieldError(id, '');
+    }
+}
+
+nameInput.addEventListener('input', checkTeamName);
+imageInput.addEventListener('change', previewImage);
+document.getElementById('remove-selected-image').addEventListener('click', clearSelectedImage);
+form.addEventListener('submit', submitTeam);
+form.addEventListener('reset', resetForm);
+removeCurrentCrestButton?.addEventListener('click', () => {
+    const currentCrest = document.getElementById('current-crest');
+    if (currentCrest) {
+        currentCrest.previousSibling.previousSibling.remove();
+        currentCrest.remove();
+        removeCurrentCrestButton.remove();
+        setFieldError('image', 'Selecciona una imagen para el escudo.');
+    }
 });

@@ -519,6 +519,14 @@ router.use((error, req, res, next) => {
 
     console.error(error);
 
+    // AJAX requests need JSON so the form can show the error in its modal.
+    if (req.path === '/saveTeam' && req.headers.accept?.includes('application/json')) {
+        if (league.isUploadError(error)) {
+            return res.status(400).json({ error: 'No se ha podido procesar el archivo. Revisa el campo del escudo.' });
+        }
+        return res.status(500).json({ error: 'Ha ocurrido un error al guardar el equipo. Inténtalo de nuevo.' });
+    }
+
     const returnUrl = req.path.startsWith('/newPlayer/')
         ? '/index/1'
         : '/teamForm';

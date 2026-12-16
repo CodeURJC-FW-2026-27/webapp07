@@ -40,7 +40,8 @@
           <p>Completa los datos del equipo. Los campos con * son obligatorios.</p>
 
           <form action="/saveTeam" method="POST" enctype="multipart/form-data" id="new-team" novalidate>
-            <input type="hidden" name="id" value="{{team._id}}">
+            <fieldset id="team-fields">
+            <input type="hidden" id="team-id" name="id" value="{{team._id}}">
             <div class="form-group">
               <label for="name">Nombre del club *</label>
               <input type="text" class="form-control" id="name" name="name" value="{{team.name}}" required>
@@ -77,6 +78,7 @@
                     alt="Escudo actual"
                     width="100">
                 {{/team.crestFilename}}
+                <button type="button" id="remove-current-crest" class="btn btn-danger btn-xs">Eliminar escudo actual</button>
               {{/editing}}
               <span class="help-block" id="image-error"></span>
             </div>
@@ -127,12 +129,32 @@
             <button type="submit" class="btn btn-primary" id="save-team">Guardar</button>
             <button type="reset" class="btn btn-default">Limpiar</button>
             <a href="/index/1" class="btn btn-default">Cancelar</a>
+            </fieldset>
+            <p id="team-loading" class="hidden" role="status">
+              <span class="team-spinner" aria-hidden="true"></span> Guardando equipo...
+            </p>
           </form>
-          <div id="form-feedback" class="alert" role="alert" style="display: none; margin-top: 15px;"></div>
         </div>
       </div>
     </div>
   </section>
+
+<div class="modal fade" id="team-error-modal" tabindex="-1" role="dialog" aria-labelledby="team-error-title">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="team-error-title">No se pudo guardar el equipo</h4>
+      </div>
+      <div class="modal-body">
+        <p id="team-error-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">Cerrar y corregir</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 {{> footer}}
 

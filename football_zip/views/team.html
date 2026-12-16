@@ -122,6 +122,23 @@
 	<button type="submit" class="btn btn-primary">Crear</button>
 	{{/editingPlayer}}
 </form>
+<div class="modal fade" id="playerErrorModal" tabindex="-1" role="dialog"
+	aria-labelledby="playerErrorTitle" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<h4 class="modal-title" id="playerErrorTitle">No se pudo guardar el jugador</h4>
+			</div>
+			<div class="modal-body" id="playerErrorMessage" role="alert"></div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+			</div>
+		</div>
+	</div>
+</div>
 <p id="playerMessage" class="text-center"></p>
 	<!-- Action buttons -->
 	<div class="actions">	
@@ -135,6 +152,29 @@
 <!-- Shared footer -->
 {{> footer}}
 <script>
+	function showPlayerError(message) {
+		const container = document.getElementById("playerErrorMessage");
+		container.replaceChildren();
+
+		if (Array.isArray(message)) {
+			const list = document.createElement("ul");
+			list.className = "list-unstyled";
+			message.forEach(({ field, text }) => {
+				const item = document.createElement("li");
+				item.className = "player-error-item";
+				item.style.marginBottom = "8px";
+				const name = document.createElement("strong");
+				name.textContent = field + ": ";
+				item.append(name, document.createTextNode(text));
+				list.appendChild(item);
+			});
+			container.appendChild(list);
+		} else {
+			container.textContent = message;
+		}
+		$("#playerErrorModal").modal("show");
+	}
+
 	function validatePlayerField(fieldId, fieldType) {
 		const value = document.getElementById(fieldId).value.trim();
 		const group = document.getElementById(fieldId + "-group");
@@ -204,39 +244,47 @@
 		}
 
 		if (!valid) {
+			const errors = Array.from(document.querySelectorAll(
+				"#player-form-heading ~ .row .help-block"
+			))
+				.filter((error) => error.textContent.trim())
+				.map((error) => ({
+					field: error.closest(".form-group").querySelector("label").textContent.trim().replace(/\s*\*\s*$/, ""),
+					text: error.textContent.trim()
+				}));
+			showPlayerError(errors);
 			return;
 		}
 
 		const formData = new FormData(event.target);
+		try {
+			const response = await fetch(event.target.action, {
+				method: "POST",
+				body: new URLSearchParams(formData)
+			});
+			const result = await response.json();
 
-		const response = await fetch(event.target.action, {
-			method: "POST",
-			body: new URLSearchParams(formData)
-		});
+			if (!response.ok || !result.valid) {
+				showPlayerError(result.message || "Revisa los datos e inténtalo de nuevo.");
+				return;
+			}
 
-		const result = await response.json();
+			content.textContent = result.message;
+			const playersResponse = await fetch("/team/{{team._id}}/players");
 
-		content.textContent = result.message;
+			if (!playersResponse.ok) {
+				showPlayerError("El jugador se ha guardado, pero no se ha podido actualizar la lista.");
+				return;
+			}
 
-		if (!result.valid) {
-			return;
-		}
+			const playersHtml = await playersResponse.text();
+			document.getElementById("playerList").innerHTML = playersHtml;
 
-		const playersResponse = await fetch("/team/{{team._id}}/players");
-
-		if (!playersResponse.ok) {
-			content.textContent =
-				"El jugador se ha guardado, pero no se ha podido actualizar la lista.";
-			return;
-		}
-
-		const playersHtml = await playersResponse.text();
-
-		const playerList = document.getElementById("playerList");
-		playerList.innerHTML = playersHtml;
-
-		if ("{{player._id}}" === "") {
-			event.target.reset();
+			if ("{{player._id}}" === "") {
+				event.target.reset();
+			}
+		} catch (error) {
+			showPlayerError("No se pudo enviar el formulario. Comprueba los datos e inténtalo de nuevo.");
 		}
 	}
 </script>

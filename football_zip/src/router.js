@@ -563,9 +563,18 @@ router.post('/editPlayerForm/:teamId/:playerId', async (req, res) => {
     const playerId = req.params.playerId;
 
     const team = await league.getTeam(teamId);
+    if (!team) {
+        return res.status(404).json({ message: 'El equipo no existe.' });
+    }
     const player = team.players.find(
         player => player._id.toString() === playerId
     );
+    if (!player) {
+        return res.status(404).json({ message: 'El jugador no existe.' });
+    }
+    if (req.get('accept')?.includes('application/json')) {
+        return res.json({ teamId, player });
+    }
     const menuData = await getMenuData();
     res.render('team', {
         isGoalkeeper: player.position === 'goalkeeper',

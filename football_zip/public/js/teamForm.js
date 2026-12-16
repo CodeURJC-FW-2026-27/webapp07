@@ -1,4 +1,6 @@
 const form = document.getElementById('new-team');
+const nameInput = document.getElementById('name');
+let latestNameCheck = 0;
 
 function setFieldError(fieldId, message) {
     const group = document.getElementById(fieldId).parentElement;
@@ -27,6 +29,43 @@ function validateName() {
 
     setFieldError('name', '');
     return true;
+}
+
+async function checkTeamNameAvailability() {
+    latestNameCheck++;
+    const currentCheck = latestNameCheck;
+
+    if (!validateName()) {
+        return false;
+    }
+
+    const name = nameInput.value.trim();
+    const teamId = form.querySelector('input[name="id"]').value.trim();
+    const params = new URLSearchParams({ name, id: teamId });
+
+    try {
+        const response = await fetch(`/checkTeamName?${params}`);
+        if (!response.ok) {
+            return true;
+        }
+
+        const data = await response.json();
+
+        // Ignore outdated responses if the user kept typing.
+        if (currentCheck !== latestNameCheck) {
+            return false;
+        }
+
+        if (data.exists) {
+            setFieldError('name', 'Ya existe otro equipo con ese nombre.');
+            return false;
+        }
+
+        setFieldError('name', '');
+        return true;
+    } catch {
+        return true;
+    }
 }
 
 function validateRequiredText(fieldId, message) {
@@ -134,13 +173,21 @@ function validateTeamForm() {
     return checks.every(Boolean);
 }
 
-form.addEventListener('submit', (event) => {
-    if (!validateTeamForm()) {
-        event.preventDefault();
+nameInput.addEventListener('input', checkTeamNameAvailability);
+
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const isFormValid = validateTeamForm();
+    const isNameAvailable = await checkTeamNameAvailability();
+
+    if (isFormValid && isNameAvailable) {
+        form.submit();
     }
 });
 
 form.addEventListener('reset', () => {
+    latestNameCheck++;
     form.querySelectorAll('.form-group.has-error').forEach((group) => {
         group.classList.remove('has-error');
     });

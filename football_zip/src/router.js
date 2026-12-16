@@ -250,10 +250,15 @@ router.get('/checkTeamName', async (req, res) => {
 // Rubric 6-7, 13, 19, 20, 27, 29: validate, save and confirm team creation/editing.
 router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
     const teamId = readText(req.body.id);
+    const wantsJson = req.headers.accept?.includes('application/json');
     let previousTeam = null;
     async function showError(message, status = 400) {
         if (req.file) {
             await league.discardUploadedImage(req.file);
+        }
+
+        if (wantsJson) {
+            return res.status(status).json({ error: message });
         }
 
         return renderFormError(
@@ -378,13 +383,24 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
         return showError('El equipo ya no existe.', 404);
     }
 
+    const message = previousTeam
+        ? 'El equipo se ha actualizado correctamente.'
+        : 'El equipo se ha creado correctamente.';
+    const returnUrl = `/team/${savedId}`;
+
+    if (wantsJson) {
+        return res.json({
+            id: String(savedId),
+            message,
+            returnUrl
+        });
+    }
+
     const menuData = await getMenuData();
 
     return res.render('confirmation', {
-        message: previousTeam
-            ? 'El equipo se ha actualizado correctamente.'
-            : 'El equipo se ha creado correctamente.',
-        returnUrl: `/team/${savedId}`,
+        message,
+        returnUrl,
         returnLabel: 'Ver equipo',
         ...menuData
     });
@@ -416,6 +432,7 @@ router.get('/team/:id', async (req, res) => {
         hasPlayers
     });
 });
+
 
 router.get('/team/:id/players', async (req, res) => {
     const team = await league.getTeam(req.params.id);

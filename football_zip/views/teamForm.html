@@ -104,7 +104,6 @@
             <div class="form-group">
               <label for="best-position">Mejor posicion histórica</label>
               <select class="form-control" id="best-position" name="bestPosition">
-                <span class="help-block" id="best-position-error"></span>
                 <option value="">Selecciona una posición</option>
                     {{#positions}}
                     <option value="{{number}}" {{#selected}}selected{{/selected}}>
@@ -112,6 +111,7 @@
                     </option>
                     {{/positions}}              
               </select>
+              <span class="help-block" id="best-position-error"></span>
             </div>
             <div class="form-group">
               <label for="fact">Dato curioso</label>
@@ -123,6 +123,7 @@
             <button type="reset" class="btn btn-default">Limpiar</button>
             <a href="/index/1" class="btn btn-default">Cancelar</a>
           </form>
+          <div id="form-feedback" class="alert" role="alert" style="display: none; margin-top: 15px;"></div>
         </div>
       </div>
     </div>

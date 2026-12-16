@@ -1,6 +1,8 @@
 const form = document.getElementById('new-team');
 const nameInput = document.getElementById('name');
 let latestNameCheck = 0;
+const saveButton = document.getElementById('save-team');
+const feedbackBox = document.getElementById('form-feedback');
 
 function setFieldError(fieldId, message) {
     const group = document.getElementById(fieldId).parentElement;
@@ -51,7 +53,6 @@ async function checkTeamNameAvailability() {
 
         const data = await response.json();
 
-        // Ignore outdated responses if the user kept typing.
         if (currentCheck !== latestNameCheck) {
             return false;
         }
@@ -173,21 +174,70 @@ function validateTeamForm() {
     return checks.every(Boolean);
 }
 
+function showFeedback(message, type, linkUrl) {
+    feedbackBox.className = `alert alert-${type}`;
+    feedbackBox.textContent = message;
+
+    if (linkUrl) {
+        feedbackBox.append(' ');
+        const link = document.createElement('a');
+        link.href = linkUrl;
+        link.className = 'alert-link';
+        link.textContent = 'Ver equipo';
+        feedbackBox.appendChild(link);
+    }
+
+    feedbackBox.style.display = 'block';
+}
+
+async function submitTeamForm() {
+    const isEditing = Boolean(form.querySelector('input[name="id"]').value.trim());
+    const formData = new FormData(form);
+
+    saveButton.disabled = true;
+
+    try {
+        const response = await fetch('/saveTeam', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: formData
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            showFeedback(data.error || 'No se pudo guardar el equipo.', 'danger');
+            return;
+        }
+
+        if (!isEditing) {
+            form.reset();
+        }
+        showFeedback(data.message, 'success', data.returnUrl);
+    } catch {
+        showFeedback('No se pudo conectar con el servidor.', 'danger');
+    } finally {
+        saveButton.disabled = false;
+    }
+}
+
 nameInput.addEventListener('input', checkTeamNameAvailability);
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    feedbackBox.style.display = 'none';
 
     const isFormValid = validateTeamForm();
     const isNameAvailable = await checkTeamNameAvailability();
 
     if (isFormValid && isNameAvailable) {
-        form.submit();
+        await submitTeamForm();
     }
 });
 
 form.addEventListener('reset', () => {
     latestNameCheck++;
+    feedbackBox.style.display = 'none';
     form.querySelectorAll('.form-group.has-error').forEach((group) => {
         group.classList.remove('has-error');
     });

@@ -250,6 +250,7 @@ router.get('/checkTeamName', async (req, res) => {
 // Rubric 6-7, 13, 19, 20, 27, 29: validate, save and confirm team creation/editing.
 router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
     const teamId = readText(req.body.id);
+    const editing = req.query.editing === 'true';
     const wantsJson = req.headers.accept?.includes('application/json');
     let previousTeam = null;
     async function showError(message, status = 400) {
@@ -299,7 +300,7 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
         null
     );
 
-    if (!req.file && !previousTeam?.crestFilename) {
+    if (!req.file && !previousTeam?.crestFilename && !editing) {
         return showError('Selecciona una imagen para el escudo.');
     }
 
@@ -645,6 +646,12 @@ router.get('/loadMore', async (req, res) => {
     const pageSize = 6;
     const newTeams = await league.getTeams(loadRequests * pageSize, pageSize, city);
     res.json({ newTeams });
+});
+
+router.post('/removeCrest', async (req, res) => {
+    const teamId = req.query.teamId;
+    await league.removeCrest(teamId);
+    res.json({ message: "El escudo se ha eliminado correctamente." });
 });
 
 router.post(['/savePlayer/:teamId/:playerId', '/savePlayer/:teamId/'], savePlayer);

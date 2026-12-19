@@ -74,9 +74,9 @@ function validateNumber(id, min, max) {
     return setFieldError(id, '');
 }
 
-function validateImage() {
+function validateImage(editing) {
     const file = imageInput.files[0];
-    if (!file && !document.getElementById('current-crest')) {
+    if (!file && !document.getElementById('current-crest') && !editing) {
         return setFieldError('image', 'Selecciona una imagen para el escudo.');
     }
     if (file && file.type !== '' && !file.type.startsWith('image/')) {
@@ -85,7 +85,7 @@ function validateImage() {
     return setFieldError('image', '');
 }
 
-function validateTeamForm() {
+function validateTeamForm(editing) {
     let valid = true;
     // Check every field, even when a previous field has an error.
     if (!validateName()) valid = false;
@@ -94,7 +94,7 @@ function validateTeamForm() {
     if (!validateRequiredText('stadium', 'El estadio es obligatorio.')) valid = false;
     if (!validateDate()) valid = false;
     if (!validateDescription()) valid = false;
-    if (!validateImage()) valid = false;
+    if (!validateImage(editing)) valid = false;
     if (!validateNumber('points', 0, 150)) valid = false;
     if (!validateNumber('seasons', 0, 200)) valid = false;
     if (!validateNumber('leagueTitles', 0, 200)) valid = false;
@@ -137,12 +137,12 @@ function clearSelectedImage() {
     setFieldError('image', '');
 }
 
-function previewImage() {
+function previewImage(editing) {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     previewContainer.style.display = 'none';
     preview.removeAttribute('src');
-    if (!validateImage() || imageInput.files.length === 0) return;
+    if (!validateImage(editing) || imageInput.files.length === 0) return;
 
     previewUrl = URL.createObjectURL(imageInput.files[0]);
     preview.src = previewUrl;
@@ -158,17 +158,20 @@ function showError(message) {
 
 async function submitTeam(event) {
     event.preventDefault();
-    if (isSubmitting || !validateTeamForm()) return;
+    const editing = document.getElementById('team-id').value !== '';
+    if (isSubmitting || !validateTeamForm(editing)) return;
 
     // Read the data before disabling the fields (disabled fields are not submitted).
     const data = new FormData(form);
+    const crest = document.getElementById('current-crest') !== null;
+    data.crest = crest;
     isSubmitting = true;
     fields.disabled = true;
     spinner.classList.remove('hidden');
     try {
         if (!await checkTeamName()) return;
 
-        const response = await fetch('/saveTeam', {
+        const response = await fetch('/saveTeam?editing=' + editing, {
             method: 'POST',
             headers: { Accept: 'application/json' },
             body: data
@@ -199,16 +202,19 @@ function resetForm() {
 }
 
 nameInput.addEventListener('input', checkTeamName);
-imageInput.addEventListener('change', previewImage);
+imageInput.addEventListener('change', () => previewImage(document.getElementById('team-id').value !== ''));
 document.getElementById('remove-selected-image').addEventListener('click', clearSelectedImage);
 form.addEventListener('submit', submitTeam);
 form.addEventListener('reset', resetForm);
-removeCurrentCrestButton?.addEventListener('click', () => {
+removeCurrentCrestButton?.addEventListener('click', async () => {
     const currentCrest = document.getElementById('current-crest');
     if (currentCrest) {
-        currentCrest.previousSibling.previousSibling.remove();
+        const teamId = document.getElementById('team-id').value;
+        const request = await fetch('/removeCrest?teamId=' + encodeURIComponent(teamId), { method: 'POST' });
+        const response = await request.json();
+        document.getElementById('current-crest').previousSibling.remove();
+        document.getElementById('remove-current-crest').remove();
         currentCrest.remove();
-        removeCurrentCrestButton.remove();
-        setFieldError('image', 'Selecciona una imagen para el escudo.');
+        setFieldError('image', response.message);
     }
 });

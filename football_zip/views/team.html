@@ -1,6 +1,7 @@
 {{! Rubric 10-18, 29: team details, player list/actions and shared player form. }}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -16,8 +17,8 @@
 </head>
 
 <body>
-	
-{{> header}}
+
+	{{> header}}
 
 	<section id="center" class="clearfix center_blog">
 		<div class="container">
@@ -33,27 +34,27 @@
 	{{#team}}
 	<div id="clubInfo" class="container">
 		<div class="row">
-		<div class="col-sm-6">
-			<h3 class="mgt">Información del club</h3>
-			<p>{{description}}</p>
-			<ul>
-				<li>Ciudad: {{city}}</li>
-				<li>Presidente: {{president}}</li>
-				<li>Posición en la temporada actual: {{position}}</li>
-				<li>Fecha de fundación: {{foundationDate}}</li>
-				<li>Temporadas del club en LaLiga: {{seasons}}</li>
-				<li>Estadio: {{stadium}}</li>
-				<li>Ligas ganadas: {{leagueTitles}}</li>
-				<li>Mejor posición histórica: {{bestPosition}}</li>
-				<li>Dato curioso: {{fact}}</li>
-				<li>Puntos: {{points}}</li>
-			</ul>
-		</div>
-		<div class="col-sm-6">
-			<div class="about_1r clearfix">
-				<img src="/team/{{team._id}}/image" class="iw" height="420" alt="abc">
+			<div class="col-sm-6">
+				<h3 class="mgt">Información del club</h3>
+				<p>{{description}}</p>
+				<ul>
+					<li>Ciudad: {{city}}</li>
+					<li>Presidente: {{president}}</li>
+					<li>Posición en la temporada actual: {{position}}</li>
+					<li>Fecha de fundación: {{foundationDate}}</li>
+					<li>Temporadas del club en LaLiga: {{seasons}}</li>
+					<li>Estadio: {{stadium}}</li>
+					<li>Ligas ganadas: {{leagueTitles}}</li>
+					<li>Mejor posición histórica: {{bestPosition}}</li>
+					<li>Dato curioso: {{fact}}</li>
+					<li>Puntos: {{points}}</li>
+				</ul>
 			</div>
-		</div>
+			<div class="col-sm-6">
+				<div class="about_1r clearfix">
+					<img src="/team/{{team._id}}/image" class="iw" height="420" alt="abc">
+				</div>
+			</div>
 		</div>
 	</div>
 	{{/team}}
@@ -61,293 +62,295 @@
 	<div id="playerList">
 		{{> players}}
 	</div>
-<form id="playerForm" style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
-	action="/savePlayer/{{team._id}}/{{player._id}}" method="post" onsubmit = "processPlayerData(event)">
-	{{#editingPlayer}}
-	<h4 id="player-form-heading" class="mgt">Editar jugador</h4>
-	{{/editingPlayer}}
-	{{^editingPlayer}}
-	<h4 id="player-form-heading" class="mgt">Nuevo jugador</h4>
-	{{/editingPlayer}}
-	<div class="row">
-		<div class="form-group col-sm-6" id="player-name-group">
-			<label for="player-name">Nombre *</label>
-			<input type="text" id="player-name" name="name" class="form-control" value="{{player.name}}" >
-			<span class="help-block" id="player-name-error"></span>
+	<form id="playerForm" style="margin-left: 20px; margin-right: 20px;" class="well"
+		aria-labelledby="player-form-heading" action="/savePlayer/{{team._id}}/{{player._id}}" method="post"
+		onsubmit="processPlayerData(event)">
+		{{#editingPlayer}}
+		<h4 id="player-form-heading" class="mgt">Editar jugador</h4>
+		{{/editingPlayer}}
+		{{^editingPlayer}}
+		<h4 id="player-form-heading" class="mgt">Nuevo jugador</h4>
+		{{/editingPlayer}}
+		<div class="row">
+			<div class="form-group col-sm-6" id="player-name-group">
+				<label for="player-name">Nombre *</label>
+				<input type="text" id="player-name" name="name" class="form-control" value="{{player.name}}">
+				<span class="help-block" id="player-name-error"></span>
+			</div>
+			<div class="form-group col-sm-6" id="player-nationality-group">
+				<label for="player-nationality">Nacionalidad *</label>
+				<input type="text" id="player-nationality" name="nationality" class="form-control"
+					value="{{player.nationality}}">
+				<span class="help-block" id="player-nationality-error"></span>
+			</div>
+			<div class="form-group col-sm-6" id="player-age-group">
+				<label for="player-age">Edad *</label>
+				<input type="text" id="player-age" name="age" class="form-control" value="{{player.age}}">
+				<span class="help-block" id="player-age-error"></span>
+			</div>
+			<div class="form-group col-sm-6" id="player-position-group">
+				<label for="player-position">Posición *</label>
+				<select id="player-position" name="position" class="form-control">
+					<option value="">Selecciona una posición</option>
+					<option value="goalkeeper" {{#isGoalkeeper}}selected{{/isGoalkeeper}}>Portero</option>
+					<option value="defender" {{#isDefender}}selected{{/isDefender}}> Defensa</option>
+					<option value="midfielder" {{#isMidfielder}}selected{{/isMidfielder}}>Centrocampista</option>
+					<option value="forward" {{#isForward}}selected{{/isForward}}>Delantero</option>
+				</select>
+				<span class="help-block" id="player-position-error"></span>
+			</div>
 		</div>
-		<div class="form-group col-sm-6" id="player-nationality-group">
-			<label for="player-nationality">Nacionalidad *</label>
-			<input type="text" id="player-nationality" name="nationality" class="form-control" value="{{player.nationality}}" >
-			<span class="help-block" id="player-nationality-error"></span>
-		</div>
-		<div class="form-group col-sm-6" id="player-age-group">
-			<label for="player-age">Edad *</label>
-			<input type="text" id="player-age" name="age" class="form-control" value="{{player.age}}" >
-			<span class="help-block" id="player-age-error"></span>
-		</div>
-		<div class="form-group col-sm-6" id="player-position-group">
-			<label for="player-position">Posición *</label>
-			<select id="player-position" name="position" class="form-control">
-				<option value="">Selecciona una posición</option>
-				<option value="goalkeeper" {{#isGoalkeeper}}selected{{/isGoalkeeper}}>Portero</option>
-				<option value="defender" {{#isDefender}}selected{{/isDefender}}>	Defensa</option>
-				<option value="midfielder" {{#isMidfielder}}selected{{/isMidfielder}}>Centrocampista</option>
-				<option value="forward" {{#isForward}}selected{{/isForward}}>Delantero</option>
-			</select>
-			<span class="help-block" id="player-position-error"></span>
-		</div>
-	</div>
 
-	<div class="row">
-		<div class="form-group col-sm-4" id="player-matches-group">
-			<label for="player-matches">Partidos jugados *</label>
-			<input type="text" id="player-matches" name="matches" class="form-control" value="{{player.matches}}" >
-			<span class="help-block" id="player-matches-error"></span>
-		</div>
-		<div class="form-group col-sm-4" id="player-goals-group">
-			<label for="player-goals">Goles *</label>
-			<input type="text" id="player-goals" name="goals" class="form-control" value="{{player.goals}}" >
-			<span class="help-block" id="player-goals-error"></span>
-		</div>
-		<div class="form-group col-sm-4" id="player-assists-group">
-			<label for="player-assists">Asistencias *</label>
-			<input type="text" id="player-assists" name="assists" class="form-control" value="{{player.assists}}">
-			<span class="help-block" id="player-assists-error"></span>
-		</div>
-	</div>
-	{{#editingPlayer}}
-<button id="playerSubmitButton" type="submit" class="btn btn-primary">Editar</button>
-	{{/editingPlayer}}
-	{{^editingPlayer}}
-<button id="playerSubmitButton" type="submit" class="btn btn-primary">Crear</button>
-	{{/editingPlayer}}
-</form>
-<div class="modal fade" id="playerErrorModal" tabindex="-1" role="dialog"
-	aria-labelledby="playerErrorTitle" aria-hidden="true">
-	<div class="modal-dialog" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
-					<span aria-hidden="true">&times;</span>
-				</button>
-				<h4 class="modal-title" id="playerErrorTitle">No se pudo guardar el jugador</h4>
+		<div class="row">
+			<div class="form-group col-sm-4" id="player-matches-group">
+				<label for="player-matches">Partidos jugados *</label>
+				<input type="text" id="player-matches" name="matches" class="form-control" value="{{player.matches}}">
+				<span class="help-block" id="player-matches-error"></span>
 			</div>
-			<div class="modal-body" id="playerErrorMessage" role="alert"></div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+			<div class="form-group col-sm-4" id="player-goals-group">
+				<label for="player-goals">Goles *</label>
+				<input type="text" id="player-goals" name="goals" class="form-control" value="{{player.goals}}">
+				<span class="help-block" id="player-goals-error"></span>
+			</div>
+			<div class="form-group col-sm-4" id="player-assists-group">
+				<label for="player-assists">Asistencias *</label>
+				<input type="text" id="player-assists" name="assists" class="form-control" value="{{player.assists}}">
+				<span class="help-block" id="player-assists-error"></span>
 			</div>
 		</div>
+		{{#editingPlayer}}
+		<button id="playerSubmitButton" type="submit" class="btn btn-primary">Editar</button>
+		{{/editingPlayer}}
+		{{^editingPlayer}}
+		<button id="playerSubmitButton" type="submit" class="btn btn-primary">Crear</button>
+		{{/editingPlayer}}
+	</form>
+	<div class="modal fade" id="playerErrorModal" tabindex="-1" role="dialog" aria-labelledby="playerErrorTitle"
+		aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+						<span aria-hidden="true">&times;</span>
+					</button>
+					<h4 class="modal-title" id="playerErrorTitle">No se pudo guardar el jugador</h4>
+				</div>
+				<div class="modal-body" id="playerErrorMessage" role="alert"></div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+				</div>
+			</div>
+		</div>
 	</div>
-</div>
-<p id="playerMessage" class="text-center"></p>
+	<p id="playerMessage" class="text-center"></p>
 	<!-- Action buttons -->
-	<div class="actions">	
+	<div class="actions">
 		<a href="/team/{{team._id}}/edit" class="btn btn-primary">Editar equipo</a>
 		<a href="index.html" class="btn btn-primary">Cancelar</a>
 		<form action="/team/{{team._id}}/delete" method="post">
-    		<button type="submit" class="btn btn-danger">Borrar equipo</button>
+			<button type="submit" class="btn btn-danger">Borrar equipo</button>
 		</form>
 	</div>
 	<br>
-<!-- Shared footer -->
-{{> footer}}
-<script>
-	let editingPlayerId = "{{player._id}}";
+	<!-- Shared footer -->
+	{{> footer}}
+	<script>
+		let editingPlayerId = "{{player._id}}";
 
-	async function editPlayer(event) {
-		event.preventDefault();
-		const form = event.currentTarget;
-		try {
-			const response = await fetch(form.action, {
-				method: 'POST',
-				headers: { Accept: 'application/json' }
-			});
-			const result = await response.json();
-			if (!response.ok) throw new Error(result.message || 'No se pudo cargar el jugador.');
-			const playerForm = document.getElementById('playerForm');
-			for (const field of ['name', 'nationality', 'age', 'position', 'matches', 'goals', 'assists']) {
-				playerForm.elements[field].value = result.player[field];
-			}
-			playerForm.action = `/savePlayer/${result.teamId}/${result.player._id}`;
-			editingPlayerId = String(result.player._id);
-			document.getElementById('player-form-heading').textContent = 'Editar jugador';
-			document.getElementById('playerSubmitButton').textContent = 'Editar';
-			playerForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-		} catch (error) {
-			document.getElementById('playerMessage').textContent = error.message;
-		}
-	}
-
-	async function deletePlayer(event) {
-		event.preventDefault();
-		const form = event.currentTarget;
-		const button = form.querySelector('button[type="submit"]');
-		button.disabled = true;
-		try {
-			const response = await fetch(form.action, {
-				method: 'POST',
-				headers: { Accept: 'application/json' }
-			});
-			const result = await response.json();
-			if (!response.ok) {
-				throw new Error(result.message || 'No se pudo borrar el jugador.');
-			}
-			form.closest('.player-card').remove();
-			const list = document.querySelector('#playerList .playerCards');
-			if (!list.querySelector('.player-card')) {
-				document.getElementById('playerList').innerHTML =
-					'<div style="text-align: center; margin: 100px;"><h5>No hay jugadores en este equipo.</h5></div>';
-			}
-			document.getElementById('playerMessage').textContent = result.message;
-		} catch (error) {
-			document.getElementById('playerMessage').textContent = error.message;
-			button.disabled = false;
-		}
-	}
-
-	function showPlayerError(message) {
-		const container = document.getElementById("playerErrorMessage");
-		container.replaceChildren();
-
-		if (Array.isArray(message)) {
-			const list = document.createElement("ul");
-			list.className = "list-unstyled";
-			message.forEach(({ field, text }) => {
-				const item = document.createElement("li");
-				item.className = "player-error-item";
-				item.style.marginBottom = "8px";
-				const name = document.createElement("strong");
-				name.textContent = field + ": ";
-				item.append(name, document.createTextNode(text));
-				list.appendChild(item);
-			});
-			container.appendChild(list);
-		} else {
-			container.textContent = message;
-		}
-		$("#playerErrorModal").modal("show");
-	}
-
-	function validatePlayerField(fieldId, fieldType) {
-		const value = document.getElementById(fieldId).value.trim();
-		const group = document.getElementById(fieldId + "-group");
-		const error = document.getElementById(fieldId + "-error");
-
-		error.textContent = "";
-		group.classList.remove("has-error");
-
-		if (value === "") {
-    		error.textContent = "Este campo es obligatorio.";
-		} else if (fieldType === "text" && /[0-9]/.test(value)) {
-   		 	error.textContent = "Este campo no puede contener números.";
-		} else if (fieldType === "number" || fieldType === "age") {
-			const number = Number(value);
-
-			if (!Number.isInteger(number) || number < 0) {
-				error.textContent =
-					"Introduce un número entero igual o mayor que 0.";
-			} else if (fieldType === "age" && (number < 1 || number > 100)) {
-				error.textContent =
-					"La edad debe estar entre 1 y 100.";
+		async function editPlayer(event) {
+			event.preventDefault();
+			const form = event.currentTarget;
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					headers: { Accept: 'application/json' }
+				});
+				const result = await response.json();
+				if (!response.ok) throw new Error(result.message || 'No se pudo cargar el jugador.');
+				const playerForm = document.getElementById('playerForm');
+				for (const field of ['name', 'nationality', 'age', 'position', 'matches', 'goals', 'assists']) {
+					playerForm.elements[field].value = result.player[field];
+				}
+				playerForm.action = `/savePlayer/${result.teamId}/${result.player._id}`;
+				editingPlayerId = String(result.player._id);
+				document.getElementById('player-form-heading').textContent = 'Editar jugador';
+				document.getElementById('playerSubmitButton').textContent = 'Editar';
+				playerForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			} catch (error) {
+				document.getElementById('playerMessage').textContent = error.message;
 			}
 		}
 
-		if (error.textContent !== "") {
-			group.classList.add("has-error");
-			return false;
+		async function deletePlayer(event) {
+			event.preventDefault();
+			const form = event.currentTarget;
+			const button = form.querySelector('button[type="submit"]');
+			button.disabled = true;
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					headers: { Accept: 'application/json' }
+				});
+				const result = await response.json();
+				if (!response.ok) {
+					throw new Error(result.message || 'No se pudo borrar el jugador.');
+				}
+				form.closest('.player-card').remove();
+				const list = document.querySelector('#playerList .playerCards');
+				if (!list.querySelector('.player-card')) {
+					document.getElementById('playerList').innerHTML =
+						'<div style="text-align: center; margin: 100px;"><h5>No hay jugadores en este equipo.</h5></div>';
+				}
+				document.getElementById('playerMessage').textContent = result.message;
+			} catch (error) {
+				document.getElementById('playerMessage').textContent = error.message;
+				button.disabled = false;
+			}
 		}
 
-		return true;
-	}
+		function showPlayerError(message) {
+			const container = document.getElementById("playerErrorMessage");
+			container.replaceChildren();
 
-	async function processPlayerData(event) {
-		event.preventDefault();
-
-		const content = document.getElementById("playerMessage");
-		content.textContent = "";
-
-		let valid = true;
-
-		if (!validatePlayerField("player-name", "text")) {
-			valid = false;
+			if (Array.isArray(message)) {
+				const list = document.createElement("ul");
+				list.className = "list-unstyled";
+				message.forEach(({ field, text }) => {
+					const item = document.createElement("li");
+					item.className = "player-error-item";
+					item.style.marginBottom = "8px";
+					const name = document.createElement("strong");
+					name.textContent = field + ": ";
+					item.append(name, document.createTextNode(text));
+					list.appendChild(item);
+				});
+				container.appendChild(list);
+			} else {
+				container.textContent = message;
+			}
+			$("#playerErrorModal").modal("show");
 		}
 
-		if (!validatePlayerField("player-nationality", "text")) {
-			valid = false;
+		function validatePlayerField(fieldId, fieldType) {
+			const value = document.getElementById(fieldId).value.trim();
+			const group = document.getElementById(fieldId + "-group");
+			const error = document.getElementById(fieldId + "-error");
+
+			error.textContent = "";
+			group.classList.remove("has-error");
+
+			if (value === "") {
+				error.textContent = "Este campo es obligatorio.";
+			} else if (fieldType === "text" && /[0-9]/.test(value)) {
+				error.textContent = "Este campo no puede contener números.";
+			} else if (fieldType === "number" || fieldType === "age") {
+				const number = Number(value);
+
+				if (!Number.isInteger(number) || number < 0) {
+					error.textContent =
+						"Introduce un número entero igual o mayor que 0.";
+				} else if (fieldType === "age" && (number < 1 || number > 100)) {
+					error.textContent =
+						"La edad debe estar entre 1 y 100.";
+				}
+			}
+
+			if (error.textContent !== "") {
+				group.classList.add("has-error");
+				return false;
+			}
+
+			return true;
 		}
 
-		if (!validatePlayerField("player-age", "age")) {
-			valid = false;
-		}
+		async function processPlayerData(event) {
+			event.preventDefault();
 
-		if (!validatePlayerField("player-position", "text")) {
-			valid = false;
-		}
+			const content = document.getElementById("playerMessage");
+			content.textContent = "";
 
-		if (!validatePlayerField("player-matches", "number")) {
-			valid = false;
-		}
+			let valid = true;
 
-		if (!validatePlayerField("player-goals", "number")) {
-			valid = false;
-		}
+			if (!validatePlayerField("player-name", "text")) {
+				valid = false;
+			}
 
-		if (!validatePlayerField("player-assists", "number")) {
-			valid = false;
-		}
+			if (!validatePlayerField("player-nationality", "text")) {
+				valid = false;
+			}
 
-		if (!valid) {
-			const errors = Array.from(document.querySelectorAll(
-				"#player-form-heading ~ .row .help-block"
-			))
-				.filter((error) => error.textContent.trim())
-				.map((error) => ({
-					field: error.closest(".form-group").querySelector("label").textContent.trim().replace(/\s*\*\s*$/, ""),
-					text: error.textContent.trim()
-				}));
-			showPlayerError(errors);
-			return;
-		}
+			if (!validatePlayerField("player-age", "age")) {
+				valid = false;
+			}
 
-		const formData = new FormData(event.target);
-		try {
-			const response = await fetch(event.target.action, {
-				method: "POST",
-				body: new URLSearchParams(formData)
-			});
-			const result = await response.json();
+			if (!validatePlayerField("player-position", "text")) {
+				valid = false;
+			}
 
-			if (!response.ok || !result.valid) {
-				showPlayerError(result.message || "Revisa los datos e inténtalo de nuevo.");
+			if (!validatePlayerField("player-matches", "number")) {
+				valid = false;
+			}
+
+			if (!validatePlayerField("player-goals", "number")) {
+				valid = false;
+			}
+
+			if (!validatePlayerField("player-assists", "number")) {
+				valid = false;
+			}
+
+			if (!valid) {
+				const errors = Array.from(document.querySelectorAll(
+					"#player-form-heading ~ .row .help-block"
+				))
+					.filter((error) => error.textContent.trim())
+					.map((error) => ({
+						field: error.closest(".form-group").querySelector("label").textContent.trim().replace(/\s*\*\s*$/, ""),
+						text: error.textContent.trim()
+					}));
+				showPlayerError(errors);
 				return;
 			}
 
-			content.textContent = result.message;
-			const playersResponse = await fetch("/team/{{team._id}}/players");
+			const formData = new FormData(event.target);
+			try {
+				const response = await fetch(event.target.action, {
+					method: "POST",
+					body: new URLSearchParams(formData)
+				});
+				const result = await response.json();
 
-			if (!playersResponse.ok) {
-				showPlayerError("El jugador se ha guardado, pero no se ha podido actualizar la lista.");
-				return;
-			}
+				if (!response.ok || !result.valid) {
+					showPlayerError(result.message || "Revisa los datos e inténtalo de nuevo.");
+					return;
+				}
 
-			const playersHtml = await playersResponse.text();
-			document.getElementById("playerList").innerHTML = playersHtml;
-			if (editingPlayerId) {
-				event.target.action = "/savePlayer/{{team._id}}/";
-				event.target.reset();
-				editingPlayerId = "";
-				document.getElementById("player-form-heading").textContent = "Nuevo jugador";
-				document.getElementById("playerSubmitButton").textContent = "Crear";
-			}
+				content.textContent = result.message;
+				const playersResponse = await fetch("/team/{{team._id}}/players");
 
-			if ("{{player._id}}" === "") {
-				event.target.reset();
+				if (!playersResponse.ok) {
+					showPlayerError("El jugador se ha guardado, pero no se ha podido actualizar la lista.");
+					return;
+				}
+
+				const playersHtml = await playersResponse.text();
+				document.getElementById("playerList").innerHTML = playersHtml;
+				if (editingPlayerId) {
+					event.target.action = "/savePlayer/{{team._id}}/";
+					event.target.reset();
+					editingPlayerId = "";
+					document.getElementById("player-form-heading").textContent = "Nuevo jugador";
+					document.getElementById("playerSubmitButton").textContent = "Crear";
+				}
+
+				if ("{{player._id}}" === "") {
+					event.target.reset();
+				}
+			} catch (error) {
+				showPlayerError("No se pudo enviar el formulario. Comprueba los datos e inténtalo de nuevo.");
 			}
-		} catch (error) {
-			showPlayerError("No se pudo enviar el formulario. Comprueba los datos e inténtalo de nuevo.");
 		}
-	}
-</script>
+	</script>
 </body>
 
 </html>

@@ -164,3 +164,11 @@ export async function updatePlayer(teamId, playerId, player) {
         { $set: fields }
     );
 }
+
+
+export async function removeCrest(teamId) {
+    return teamCollection.updateOne(
+        { _id: new ObjectId(teamId) },
+        { $set: { crestFilename: null } }
+    );
+}

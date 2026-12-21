@@ -110,3 +110,12 @@ form[aria-labelledby="player-form-heading"] {
   margin: 28px auto !important;
   padding: 24px;
 }
+
+.player-card #playerForm {
+    width: 100%;
+    margin: 0 !important;
+}
+
+.player-card #playerForm .form-group {
+    width: 100%;
+}

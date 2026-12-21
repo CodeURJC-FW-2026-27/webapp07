@@ -209,7 +209,7 @@ Los ficheros creados o modificados por el equipo para implementar la aplicación
 - **router.js**: define las rutas, prepara los datos de las vistas y gestiona equipos, jugadores, búsquedas, filtros, formularios y errores.
 - **board.js**: acceso a MongoDB y operaciones de consulta, creación, edición y borrado de equipos y jugadores; también gestiona las imágenes subidas.
 - **load_data.js**: crea el directorio de subidas y carga los datos de demostración cuando la base de datos no contiene equipos.
-- **/views**: plantillas Mustache de las páginas y componentes compartidos: index.html, equipo.html, formularioEquipo.html, header.html, footer.html, confirmacion.html y error.html.
+- **/views**: plantillas Mustache de las páginas y componentes compartidos: index.html, team.html, formularioEquipo.html, header.html, footer.html, confirmacion.html y error.html.
 - **/css**: hojas de estilo de la interfaz (global.css, index.css, equipos.css, formulario.css, tarjetas-equipos.css y estilos auxiliares). También contiene Bootstrap y otros estilos de terceros.
 - **/public**: archivos estaticos empleados en la pagina
 - **/data**: Datos de demostracion de añadido inicial referenciados por data.json.
@@ -222,7 +222,7 @@ Vídeo de YouTube (duración mínima: 1 minuto) mostrando la funcionalidad de la
 
 ## 4. Participación de los miembros del equipo
 
-En este apartado se detalla la contribución individual de cada miembro del equipo durante la Práctica 1.
+En este apartado se detalla la contribución individual de cada miembro del equipo durante la Práctica 2.
 
 ### 4.1. [Alejandro Herranz de Galdo]
 
@@ -333,3 +333,152 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 3. router.js ([ENLACE_AL_FICHERO_3](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/src/router.js))
 4. data.json ([ENLACE_AL_FICHERO_4](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/data/data.json))
 5. index.html ([ENLACE_AL_FICHERO_5](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/index.html))
+
+# Práctica 3
+
+## 1. Instrucciones de ejecución
+
+### Requisitos previos
+
+- Instalar Mongo Bd desde su pagina original
+- En la terminal de football-zip, instala las dependencias: `npm install`
+
+
+### Iniciar y finalizar
+
+En la terminal de football-zip arranca el servidor web:
+`npm run watch`
+
+
+Abre [http://localhost:3000](http://localhost:3000) en el navegador. 
+Para detener la aplicación, pulsa `Ctrl+C` en la terminal donde se ejecuta `npm run watch`.
+
+## 2. Descripción de ficheros
+
+Los ficheros creados o modificados por el equipo para implementar la aplicación se organizan así:
+
+- **package.json**: dependencias y comandos de ejecución (`npm start` y `npm run watch`).
+- **app.js**: crea y configura Express, Mustache, los ficheros estáticos, el análisis de formularios y el puerto 3000.
+- **router.js**: define las rutas, prepara los datos de las vistas y gestiona equipos, jugadores, búsquedas, filtros, formularios y errores.
+- **board.js**: acceso a MongoDB y operaciones de consulta, creación, edición y borrado de equipos y jugadores; también gestiona las imágenes subidas.
+- **load_data.js**: crea el directorio de subidas y carga los datos de demostración cuando la base de datos no contiene equipos.
+- **/views**: plantillas Mustache de las páginas y componentes compartidos: index.html, team.html, formularioEquipo.html, header.html, footer.html, confirmacion.html, error.html y teamForm.html.
+- **/css**: hojas de estilo de la interfaz (global.css, index.css, equipos.css, formulario.css, tarjetas-equipos.css y estilos auxiliares). También contiene Bootstrap y otros estilos de terceros.
+- **/public**: archivos estaticos empleados en la pagina
+- **/data**: Datos de demostracion de añadido inicial referenciados por data.json.
+- **/uploads**: destino de las imágenes  cargadas mediante el formulario.
+- **.gitignore**: excluye dependencias instaladas e imágenes subidas del control de versiones.
+
+## 3. Vídeo demostrativo
+
+Vídeo de YouTube (duración mínima: 1 minuto) mostrando la funcionalidad de la aplicación: **[ENLACE AL VÍDEO]()**.
+
+## 4. Participación de los miembros del equipo
+
+En este apartado se detalla la contribución individual de cada miembro del equipo durante la Práctica 3.
+
+### 4.1. [Alejandro Herranz de Galdo]
+
+#### Tareas realizadas
+
+- 
+- 
+- 
+- 
+
+#### 5 commits más significativos
+
+1.
+2.
+3.
+4.
+5.
+
+#### 5 ficheros en los que más ha participado
+
+1.
+2.
+3.
+4.
+5.
+
+---
+
+### 4.2. [Neyén Alberquilla Velazquez]
+
+#### Tareas realizadas
+
+- 
+- 
+- 
+- 
+
+#### 5 commits más significativos
+
+1.
+2.
+3.
+4.
+5.
+
+#### 5 ficheros en los que más ha participado
+
+1.
+2.
+3.
+4.
+5.
+
+---
+
+### 4.3. [Ivan Gonzalez Toral]
+
+#### Tareas realizadas
+
+- 
+- 
+- 
+- 
+
+#### 5 commits más significativos
+
+1.
+2.
+3.
+4.
+5.
+
+#### 5 ficheros en los que más ha participado
+
+1.
+2.
+3.
+4.
+5.
+
+---
+
+### 4.4. [Javier Martin Martin]
+
+#### Tareas realizadas
+
+- 
+- 
+- 
+- 
+
+#### 5 commits más significativos
+
+1.
+2.
+3.
+4.
+5.
+
+#### 5 ficheros en los que más ha participado
+
+1.
+2.
+3.
+4.
+5.

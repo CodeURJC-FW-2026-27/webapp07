@@ -9,6 +9,7 @@ const spinner = document.getElementById('team-loading');
 let isSubmitting = false;
 let nameRequest = 0;
 let previewUrl = null;
+let removeCrest = false;
 
 // 1. Local validation: show a Bootstrap error and return whether the field is valid.
 function setFieldError(id, message) {
@@ -163,15 +164,15 @@ async function submitTeam(event) {
 
     // Read the data before disabling the fields (disabled fields are not submitted).
     const data = new FormData(form);
-    const crest = document.getElementById('current-crest') !== null;
-    data.crest = crest;
+    // Rubric 10: send the removal choice with the form, not when clicking Remove.
+    data.set('removeCrest', String(removeCrest));
     isSubmitting = true;
     fields.disabled = true;
     spinner.classList.remove('hidden');
     try {
         if (!await checkTeamName()) return;
 
-        const response = await fetch('/saveTeam?editing=' + editing, {
+        const response = await fetch('/saveTeam', {
             method: 'POST',
             headers: { Accept: 'application/json' },
             body: data
@@ -194,6 +195,13 @@ async function submitTeam(event) {
 function resetForm() {
     nameRequest++; // Any pending name response belongs to the old form values.
     clearSelectedImage();
+    // Reset restores the stored crest because no deletion has been saved yet.
+    removeCrest = false;
+    const currentCrest = document.getElementById('current-crest');
+    if (currentCrest) {
+        currentCrest.style.display = '';
+        removeCurrentCrestButton.style.display = '';
+    }
     const errors = form.querySelectorAll('.help-block');
     for (const error of errors) {
         const id = error.id.replace('-error', '');
@@ -206,15 +214,13 @@ imageInput.addEventListener('change', () => previewImage(document.getElementById
 document.getElementById('remove-selected-image').addEventListener('click', clearSelectedImage);
 form.addEventListener('submit', submitTeam);
 form.addEventListener('reset', resetForm);
-removeCurrentCrestButton?.addEventListener('click', async () => {
+// Rubric 10: hide the crest locally; saving will delete it from disk and MongoDB.
+removeCurrentCrestButton?.addEventListener('click', () => {
     const currentCrest = document.getElementById('current-crest');
     if (currentCrest) {
-        const teamId = document.getElementById('team-id').value;
-        const request = await fetch('/removeCrest?teamId=' + encodeURIComponent(teamId), { method: 'POST' });
-        const response = await request.json();
-        document.getElementById('current-crest').previousSibling.remove();
-        document.getElementById('remove-current-crest').remove();
-        currentCrest.remove();
-        setFieldError('image', response.message);
+        removeCrest = true;
+        currentCrest.style.display = 'none';
+        removeCurrentCrestButton.style.display = 'none';
+        setFieldError('image', '');
     }
 });

@@ -55,7 +55,7 @@
       <span class="loading-spinner" aria-hidden="true"></span>
       <span>Cargando equipos...</span>
     </div>
-    <div id="scrollTrigger"></div>
+    <div id="scrollTrigger" data-city="{{selectedCity}}" data-page="{{currentPage}}" data-has-next="{{hasNext}}"></div>
     {{#hasTeams}}
     <div class="text-right" style="margin-top: 20px;">
       {{^filterActive}}

@@ -80,6 +80,7 @@ async function renderIndex(res, city, requestedPage, originPage) {
         allTeams: menuTeams,
         hasTeams: totalTeams > 0,
         pages,
+        currentPage,
         hasPrevious: currentPage > 1,
         previousUrl: city
             ? getFilteredUrl(city, currentPage - 1, originPage)
@@ -250,7 +251,6 @@ router.get('/checkTeamName', async (req, res) => {
 // Rubric 6-7, 13, 19, 20, 27, 29: validate, save and confirm team creation/editing.
 router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
     const teamId = readText(req.body.id);
-    const editing = req.query.editing === 'true';
     const wantsJson = req.headers.accept?.includes('application/json');
     let previousTeam = null;
     async function showError(message, status = 400) {
@@ -300,7 +300,8 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
         null
     );
 
-    if (!req.file && !previousTeam?.crestFilename && !editing) {
+    // Rubric 10: an existing team can be saved without a crest.
+    if (!req.file && !previousTeam) {
         return showError('Selecciona una imagen para el escudo.');
     }
 
@@ -362,6 +363,11 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
         return showError('Ya existe otro equipo con ese nombre.', 409);
     }
 
+    // Rubric 10: apply removal only after validation. A new image takes priority.
+    let crestFilename = previousTeam?.crestFilename ?? null;
+    if (req.body.removeCrest === 'true') crestFilename = null;
+    if (req.file) crestFilename = req.file.filename;
+
     const newTeam = {
         name: teamName,
         city: city,
@@ -375,7 +381,7 @@ router.post('/saveTeam', league.upload.single('image'), async (req, res) => {
         leagueTitles: leagueTitles,
         bestPosition: bestPosition,
         fact: fact,
-        crestFilename: req.file?.filename ?? previousTeam?.crestFilename,
+        crestFilename,
     };
 
     const savedId = await league.saveTeam(newTeam, teamId || undefined);
@@ -646,12 +652,6 @@ router.get('/loadMore', async (req, res) => {
     const pageSize = 6;
     const newTeams = await league.getTeams(loadRequests * pageSize, pageSize, city);
     res.json({ newTeams });
-});
-
-router.post('/removeCrest', async (req, res) => {
-    const teamId = req.query.teamId;
-    await league.removeCrest(teamId);
-    res.json({ message: "El escudo se ha eliminado correctamente." });
 });
 
 router.post(['/savePlayer/:teamId/:playerId', '/savePlayer/:teamId/'], savePlayer);

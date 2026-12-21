@@ -1,8 +1,12 @@
-let loadRequests = 0;
+// Rubric 2: continue from the page and filter already rendered by the server.
+const trigger = document.getElementById('scrollTrigger');
+const city = trigger.dataset.city;
+let loadRequests = Number(trigger.dataset.page) - 1;
+let hasMore = trigger.dataset.hasNext === 'true';
 let isLoading = false;
 
 async function loadMore(city) {
-    if (isLoading) return;
+    if (isLoading || !hasMore) return;
 
     const indicator = document.getElementById('loadingIndicator');
     const teams = document.getElementById('teams');
@@ -36,8 +40,15 @@ async function loadMore(city) {
 
         loadRequests = nextRequest;
 
-        if (newTeamsData.newTeams.length === 0) {
+        // A partial page means there are no more teams to load.
+        if (newTeamsData.newTeams.length < 6) {
+            hasMore = false;
             observer.unobserve(trigger);
+        }
+        // Check the marker again after adding cards, even on a tall screen.
+        else {
+            observer.unobserve(trigger);
+            observer.observe(trigger);
         }
     } catch (error) {
         console.error('Failed to load teams:', error);
@@ -47,9 +58,6 @@ async function loadMore(city) {
     }
 }
 
-const trigger = document.getElementById('scrollTrigger');
-const city = document.getElementById('city').value;
-
 const observer = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
         loadMore(city);
@@ -58,6 +66,6 @@ const observer = new IntersectionObserver((entries) => {
     rootMargin: '100px'
 });
 
-if (trigger) {
+if (hasMore) {
     observer.observe(trigger);
 }

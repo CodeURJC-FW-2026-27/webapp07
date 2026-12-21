@@ -69,6 +69,7 @@ export async function saveTeam(team, id) {
         }
 
         if (previousTeam.crestFilename !== team.crestFilename) {
+            // Rubric 10: also delete the file when saving a removed crest (null).
             await removeImage(previousTeam.crestFilename);
         }
 
@@ -166,9 +167,3 @@ export async function updatePlayer(teamId, playerId, player) {
 }
 
 
-export async function removeCrest(teamId) {
-    return teamCollection.updateOne(
-        { _id: new ObjectId(teamId) },
-        { $set: { crestFilename: null } }
-    );
-}

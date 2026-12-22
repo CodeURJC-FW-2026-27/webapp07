@@ -34,7 +34,9 @@
       {{#teams}}
       <div class="col-xs-12 col-sm-6 col-md-4">
         <a class="team" href="/team/{{_id}}">
+          {{#crestFilename}}
           <img src="/team/{{_id}}/image" alt="Escudo de {{name}}" width="112" height="112">
+          {{/crestFilename}}
           <h3>{{name}}</h3>
           <p>Posición: {{position}}</p>
           <p>Puntos: {{points}}</p>

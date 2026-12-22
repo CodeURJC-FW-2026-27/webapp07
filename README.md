@@ -386,21 +386,19 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 - 
 - 
 
-#### 5 commits más significativos
+#### 4 commits más significativos
 
 1.
 2.
 3.
 4.
-5.
 
-#### 5 ficheros en los que más ha participado
+#### 4 ficheros en los que más ha participado
 
 1.
 2.
 3.
 4.
-5.
 
 ---
 
@@ -413,21 +411,19 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 - 
 - 
 
-#### 5 commits más significativos
+#### 4 commits más significativos
 
 1.
 2.
 3.
 4.
-5.
 
-#### 5 ficheros en los que más ha participado
+#### 4 ficheros en los que más ha participado
 
 1.
 2.
 3.
 4.
-5.
 
 ---
 
@@ -440,21 +436,19 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 - 
 - 
 
-#### 5 commits más significativos
+#### 4 commits más significativos
 
 1.
 2.
 3.
 4.
-5.
 
-#### 5 ficheros en los que más ha participado
+#### 4 ficheros en los que más ha participado
 
 1.
 2.
 3.
 4.
-5.
 
 ---
 
@@ -462,23 +456,21 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 
 #### Tareas realizadas
 
-- 
-- 
-- 
-- 
+- Implementacion de un cuadro de dialogo que muestra los errores al enviar el formulario de un jugador y permite al usuario cerrarlo para corregirlos.
+- Implementacion del borrado de jugadores sin recargar la página, eliminando dinámicamente el elemento de la lista al pulsar «Borrar».
+- Implementacion de la edición de jugadores sin recargar la página.
+- Implementacion del README
 
-#### 5 commits más significativos
+#### 4 commits más significativos
 
-1.
-2.
-3.
-4.
-5.
+1. Cuadro de dialogo de errores([ENLACE_AL_COMMIT_1](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/079f473d6827fd5c1d6847af0803dbb50b7ef3e9))
+2. Borrar jugadores sin recargar([ENLACE_AL_COMMIT_2](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/f40c6e8877a6a64db8325763c2eb70c0f10302d2))
+3. Editar jugadores sin recargar([ENLACE_AL_COMMIT_3](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/2e47d678c4969dfb4947b6caa041a2035ca927c6))
+4. Implementacion del README([ENLACE_AL_COMMIT_4](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/c57f2074cb7b7c17d73781436ea5222da9414cfe))
 
-#### 5 ficheros en los que más ha participado
+#### 4 ficheros en los que más ha participado
 
-1.
-2.
-3.
-4.
-5.
+1. players.html ([ENLACE_AL_FICHERO_1](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/players.html)) 
+2. router.js ([ENLACE_AL_FICHERO_2](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/src/router.js))
+3. team.html([ENLACE_AL_FICHERO_3](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/team.html))
+4. README.md([ENLACE_AL_FICHERO_4](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/README.md))### 5 ficheros en los que más ha participado

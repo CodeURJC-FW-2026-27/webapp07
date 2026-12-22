@@ -381,24 +381,24 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 
 #### Tareas realizadas
 
-- 
-- 
-- 
-- 
+- Implementación de la creación de jugadores mediante AJAX, adaptando las respuestas del servidor a JSON y actualizando la lista de jugadores sin recargar la página. Además de la limpieza del formulario después de una creación correcta.
+- Validación del formulario de jugadores antes del envío, comprobando los campos obligatorios y los errores de tipos (valor numérico en el nombre o "Alejandro" en goles). Presentación de los errores debajo de cada campo.
+- Implementación de la edición del jugador dentro de su propia ficha, reutilizando el formulario existente e incorporando la opción de cancelar la edición.
+- Incorporación del indicador de procesamiento durante las operaciones AJAX de jugadores, ocultándolo al finalizar la petición o producirse un error.
 
 #### 4 commits más significativos
 
-1.
-2.
-3.
-4.
+1. Validación de los campos del formulario de jugadores antes del envío. ([ENLACE AL COMMIT 1](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/b50ba8b889c7c8980ea2d90c510a7422b13f4cbc))
+2. Actualización dinámica de la lista de jugadores sin recargar la página ([ENLACE AL COMMIT 2](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/a01f75c284af782cc28f8d631c22d91136d63ec7))
+3.Edición del jugador desde su propia ficha y opción de cancelar la edición. ([ENLACE AL COMMIT 3](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/ae8fa0df15a0de5a1e885c95160f1a561db3476d))
+4. Implementación del indicador de Procesar Jugador... en las operaciones del jugador. ([ENLACE AL COMMIT 4](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/1810c198fdbed1f2698937bca5429c8afc4f712e))
 
 #### 4 ficheros en los que más ha participado
 
-1.
-2.
-3.
-4.
+1.[team.html](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/team.html)
+2.[team.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/public/js/team.js)
+3.[players.html](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/players.html)
+4.[router.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/src/router.js)
 
 ---
 

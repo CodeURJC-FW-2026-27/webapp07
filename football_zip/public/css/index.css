@@ -76,3 +76,25 @@
     transform: rotate(360deg);
   }
 }
+
+.teams {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.teams::before,
+.teams::after {
+    display: none;
+}
+
+.teams > div {
+    display: flex;
+}
+
+.teams .team {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}

@@ -6,6 +6,7 @@ const previewContainer = document.getElementById('image-preview-container');
 const removeCurrentCrestButton = document.getElementById('remove-current-crest');
 const fields = document.getElementById('team-fields');
 const spinner = document.getElementById('team-loading');
+const currentCrestContainer = document.getElementById('current-crest-container');
 let isSubmitting = false;
 let nameRequest = 0;
 let previewUrl = null;
@@ -198,6 +199,9 @@ function resetForm() {
     // Reset restores the stored crest because no deletion has been saved yet.
     removeCrest = false;
     const currentCrest = document.getElementById('current-crest');
+    if (currentCrestContainer) {
+    currentCrestContainer.style.display = '';
+}
     if (currentCrest) {
         currentCrest.style.display = '';
         removeCurrentCrestButton.style.display = '';
@@ -216,11 +220,9 @@ form.addEventListener('submit', submitTeam);
 form.addEventListener('reset', resetForm);
 // Rubric 10: hide the crest locally; saving will delete it from disk and MongoDB.
 removeCurrentCrestButton?.addEventListener('click', () => {
-    const currentCrest = document.getElementById('current-crest');
-    if (currentCrest) {
+    if (currentCrestContainer) {
         removeCrest = true;
-        currentCrest.style.display = 'none';
-        removeCurrentCrestButton.style.display = 'none';
+        currentCrestContainer.style.display = 'none';
         setFieldError('image', '');
     }
 });

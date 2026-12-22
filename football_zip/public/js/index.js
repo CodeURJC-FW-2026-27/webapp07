@@ -28,9 +28,12 @@ async function loadMore(city) {
 
         for (let i = 0; i < newTeamsData.newTeams.length; i++) {
             const team = newTeamsData.newTeams[i];
+            const crestImg = team.crestFilename
+                ? `<img src="/team/${team._id}/image" alt="Escudo de ${team.name}" width="112" height="112">`
+                : '';
             teams.innerHTML += `<div class="col-xs-12 col-sm-6 col-md-4">
                                 <a class="team" href="/team/${team._id}">
-                                    <img src="/team/${team._id}/image" alt="Escudo de ${team.name}" width="112" height="112">
+                                    ${crestImg}
                                     <h3>${team.name}</h3>
                                     <p>Posición: ${team.position}</p>
                                     <p>Puntos: ${team.points}</p>

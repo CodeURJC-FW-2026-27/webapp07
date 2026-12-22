@@ -52,7 +52,12 @@
 		</div>
 		<div class="col-sm-6">
 			<div class="about_1r clearfix">
-				<img src="/team/{{team._id}}/image" class="iw" height="420" alt="abc">
+				{{#crestFilename}}
+				<img src="/team/{{team._id}}/image" class="iw" height="420" alt="Escudo de {{name}}">
+				{{/crestFilename}}
+				{{^crestFilename}}
+				<p class="text-muted">Este equipo no tiene escudo asignado.</p>
+				{{/crestFilename}}
 			</div>
 		</div>
 		</div>

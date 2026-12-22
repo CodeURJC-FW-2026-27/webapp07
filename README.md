@@ -371,7 +371,7 @@ Los ficheros creados o modificados por el equipo para implementar la aplicación
 
 ## 3. Vídeo demostrativo
 
-Vídeo de YouTube (duración mínima: 1 minuto) mostrando la funcionalidad de la aplicación: **[ENLACE AL VÍDEO]()**.
+Vídeo de YouTube (duración mínima: 1 minuto) mostrando la funcionalidad de la aplicación: **[ENLACE AL VÍDEO](https://youtu.be/9C-t3EikBxo?si=Jy82cVlxlITn8Kf4)**.
 
 ## 4. Participación de los miembros del equipo
 
@@ -431,24 +431,25 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 
 #### Tareas realizadas
 
-- 
-- 
-- 
-- 
+- Validación del formulario de la entidad principal y mostrar el error debajo de cada campo del formulario
+- Implementación de los requisitos de los campos del formulario
+- El envío del formulario sin recargar la página
+- Previsualización y eliminación de la imagen al crear un equipo
+- Limpieza y arreglos menores y detalles
 
 #### 4 commits más significativos
 
-1.
-2.
-3.
-4.
+1. Validacion de formulario entidad principal ([ENLACE AL COMMIT 1](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/42719365b5e7ecd2f78214b09809bae4436889fc))
+2. Implementación de requisitos en cada campo ([ENLACE AL COMMIT 2](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/bccae4cb369a177a2fe55ea8e9c5fb530f0a87d6))
+3. Implementación del envío de formulario sin recargar página ([ENLACE AL COMMIT 3](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/3e9e7cff39efc3f929c9924a1a71e58167d2f9c9))
+4. Previsualización del escudo  y botón de eliminar ([ENLACE AL COMMIT 4](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/4ef98ded9ac9b63dbfb047bc8990793f59681ba6))
 
 #### 4 ficheros en los que más ha participado
 
-1.
-2.
-3.
-4.
+1.[team.html](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/team.html)
+2.[teamForm.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/public/js/teamForm.js)
+3.[router.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/src/router.js)
+4.[teamForm.html](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/views/teamForm.html)
 
 ---
 

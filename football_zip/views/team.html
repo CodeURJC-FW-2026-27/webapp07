@@ -70,7 +70,7 @@
 <div id="playerFormHome">	
 <form id="playerForm" style="margin-left: 20px; margin-right: 20px;" class="well" aria-labelledby="player-form-heading"
 	action="/savePlayer/{{team._id}}/{{player._id}}" method="post" onsubmit = "processPlayerData(event)"
-	data-team-id="{{team._id}}" data-editing-player-id="{{player._id}}">
+	data-team-id="{{team._id}}">
 	{{#editingPlayer}}
 	<h4 id="player-form-heading" class="mgt">Editar jugador</h4>
 	{{/editingPlayer}}
@@ -155,7 +155,7 @@
 	<!-- Action buttons -->
 	<div class="actions">	
 		<a href="/team/{{team._id}}/edit" class="btn btn-primary">Editar equipo</a>
-		<a href="index.html" class="btn btn-primary">Cancelar</a>
+		<a href="/index/1" class="btn btn-primary">Cancelar</a>
 		<form action="/team/{{team._id}}/delete" method="post">
     		<button type="submit" class="btn btn-danger">Borrar equipo</button>
 		</form>

@@ -63,32 +63,12 @@ async function renderIndex(res, city, requestedPage, originPage) {
         league.getAllTeams(),
         league.getCities()
     ]);
-    const pages = [];
-
-    for (let number = 1; number <= totalPages; number++) {
-        pages.push({
-            number,
-            active: number === currentPage,
-            url: city
-                ? getFilteredUrl(city, number, originPage)
-                : `/index/${number}`
-        });
-    }
-
     res.render('index', {
         teams: teams,
         allTeams: menuTeams,
         hasTeams: totalTeams > 0,
-        pages,
         currentPage,
-        hasPrevious: currentPage > 1,
-        previousUrl: city
-            ? getFilteredUrl(city, currentPage - 1, originPage)
-            : `/index/${currentPage - 1}`,
         hasNext: currentPage < totalPages,
-        nextUrl: city
-            ? getFilteredUrl(city, currentPage + 1, originPage)
-            : `/index/${currentPage + 1}`,
         cities: cities.map(value => ({
             value,
             selected: value === city

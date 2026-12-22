@@ -406,24 +406,24 @@ En este apartado se detalla la contribución individual de cada miembro del equi
 
 #### Tareas realizadas
 
-- 
-- 
-- 
-- 
+- Implementación del scroll automático con AJAX.
+- Implementación de parte de la validación del formulario de nuevo equipo.
+- Creación de la lógica de eliminación de imagen en edición y previsualización
+- Simplificación y limpieza general del código
 
 #### 4 commits más significativos
 
-1.
-2.
-3.
-4.
+1. Inicio de la implementación del Scroll. ([ENLACE AL COMMIT 1](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/708d62b0661bbd15299df757d0c3d0e8ba4f4757))
+2. Finalización del Scroll ([ENLACE AL COMMIT 2](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/26d167e7d7a8c4459aceb50c043ddfeaf1f22243))
+3. Implementación de la eliminación de la imagen en edición y borrado de elección. ([ENLACE AL COMMIT 3](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/4a6ec97658c07e1fb6d67631b7c903f87cb792e5))
+4. Corrección de errores en Scroll y borrado del escudo. ([ENLACE AL COMMIT 4](https://github.com/CodeURJC-FW-2026-27/webapp07/commit/91c1f497e1ff34d9e2e9fddf9f9499b677ebcba0))
 
 #### 4 ficheros en los que más ha participado
 
-1.
-2.
-3.
-4.
+1.[index.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/public/js/index.js)
+2.[teamForm.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/public/js/teamForm.js)
+3.[router.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/src/router.js)
+4.[team.js](https://github.com/CodeURJC-FW-2026-27/webapp07/blob/main/football_zip/public/js/team.js)
 
 ---
 

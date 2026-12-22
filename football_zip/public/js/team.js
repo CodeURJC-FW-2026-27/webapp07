@@ -14,6 +14,18 @@ const playerFields = [
 	"assists"
 ];
 
+function setPlayerLoading(loading) {
+    playerFormBusy = loading;
+
+    const indicator = document.getElementById("player-loading");
+
+    if (loading) {
+        indicator.classList.remove("hidden");
+    } else {
+        indicator.classList.add("hidden");
+    }
+}
+
 function restorePlayerForm() {
    const playerForm = document.getElementById("playerForm");
 
@@ -66,7 +78,7 @@ async function editPlayer(event) {
    const form = event.currentTarget;
    const card = form.closest(".player-card");
 
-   playerFormBusy = true;
+   setPlayerLoading(true);
 
    try {
        const response = await fetch(form.action, {
@@ -113,40 +125,58 @@ async function editPlayer(event) {
 	} catch (error) {
 		showPlayerError(error.message);
 	} finally {
-		playerFormBusy = false;
+		setPlayerLoading(false);
 	}
 }
 
 async function deletePlayer(event) {
-	event.preventDefault();
+    event.preventDefault();
 
-	if (playerFormBusy) {
-		return;
-	}
+    if (playerFormBusy) {
+        return;
+    }
 
-	const form = event.currentTarget;
-	const button = form.querySelector('button[type="submit"]');
-	button.disabled = true;
-	try {
-		const response = await fetch(form.action, {
-			method: 'POST',
-			headers: { Accept: 'application/json' }
-		});
-		const result = await response.json();
-		if (!response.ok) {
-			throw new Error(result.message || 'No se pudo borrar el jugador.');
-		}
-		form.closest('.player-card').remove();
-		const list = document.querySelector('#playerList .playerCards');
-		if (!list.querySelector('.player-card')) {
-			document.getElementById('playerList').innerHTML =
-				'<div style="text-align: center; margin: 100px;"><h5>No hay jugadores en este equipo.</h5></div>';
-		}
-		document.getElementById('playerMessage').textContent = result.message;
-	} catch (error) {
-		document.getElementById('playerMessage').textContent = error.message;
-		button.disabled = false;
-	}
+    const form = event.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+
+    button.disabled = true;
+    setPlayerLoading(true);
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            headers: { Accept: "application/json" }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "No se pudo borrar el jugador."
+            );
+        }
+
+        form.closest(".player-card").remove();
+
+        const list = document.querySelector("#playerList .playerCards");
+
+        if (!list.querySelector(".player-card")) {
+            document.getElementById("playerList").innerHTML =
+                '<div style="text-align: center; margin: 100px;">' +
+                '<h5>No hay jugadores en este equipo.</h5></div>';
+        }
+
+        document.getElementById("playerMessage").textContent =
+            result.message;
+
+    } catch (error) {
+        document.getElementById("playerMessage").textContent =
+            error.message;
+
+        button.disabled = false;
+    } finally {
+        setPlayerLoading(false);
+    }
 }
 
 function showPlayerError(message) {
@@ -258,7 +288,7 @@ async function processPlayerData(event) {
 	}
 
 	const formData = new FormData(event.target);
-	playerFormBusy = true;
+	setPlayerLoading(true);
 	try {
 		const response = await fetch(event.target.action, {
 			method: "POST",
@@ -289,7 +319,7 @@ async function processPlayerData(event) {
 		showPlayerError("No se pudo enviar el formulario. Comprueba los datos e inténtalo de nuevo.");
 	}
 	finally {
-       playerFormBusy = false;
+       setPlayerLoading(false);
    }
 }
 	
